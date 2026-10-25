@@ -1,0 +1,391 @@
+openapi: 3.1.0
+info:
+  title: Wishlist — added and changed HTTP contracts
+  version: '1.0'
+  description: |
+    Canonical final contract for the three new wishlist operations and changed
+    product DELETE only. Unchanged catalog and Auth operations are excluded.
+    Sources: ADR-0001–0005. Public paths are the gateway interface; the private
+    Items mapping and trust contract are defined in x-internal-interface below.
+    This is a specification artifact, not an implemented endpoint declaration.
+    Each error's status matches HTTP, title is that status's reason phrase, and
+    type is the corresponding URI specified by the response description.
+servers:
+  - url: /
+    description: Existing API gateway origin
+security:
+  - BearerLogin: []
+x-provenance:
+  scope: Human confirmed complete changed operations/resources only, not whole service APIs.
+  decisions: [ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005]
+x-internal-interface:
+  mapping:
+    /items/wishlist: /api/v1/items/wishlist
+    /items/wishlist/{itemId}: /api/v1/items/wishlist/{itemId}
+    /items/{id}: /api/v1/items/{id}
+  versioning: Existing v1 service paths; gateway paths remain unversioned.
+  identity: |
+    Gateway validates Bearer login using existing Auth/caches and replaces all
+    caller X-User-Id values, case-insensitively, with exactly one validated ID
+    on the shared authenticated Items route. A supposedly valid Auth result
+    without a valid positive account ID is 502 and is never forwarded.
+    Items wishlist requires exactly one X-User-Id consisting of decimal digits
+    representing a positive signed 64-bit integer. Missing, repeated,
+    comma-joined, malformed, nonpositive or overflowing values return 401.
+    All wishlist reads/writes scope to that ID, never a browser account input.
+    Username is not required for wishlist; unrelated username handling is unchanged.
+  trust: |
+    Items is private behind the gateway, without direct Compose host publication.
+    It does not independently validate tokens. Isolated integration tests may
+    call Items directly. Compromised trusted backends are outside this model.
+    Existing product DELETE gains no independent identity check or new role.
+x-wishlist-protocol:
+  processing-order: CORS preflight, gateway login/rate checks, Items identity, method/media negotiation, input validation, business rules.
+  input: |
+    GET/PUT/DELETE wishlist reject any query parameter or nonempty body with
+    400. An empty body with Content-Type present is allowed. Accept absent,
+    */*, or permitting JSON is supported; incompatible Accept is 406.
+    Paths have no trailing slash. The literal wishlist path takes precedence
+    over product-ID routing. No browser account/bookmark ID input.
+  methods: |
+    Collection supports GET; member supports PUT/DELETE. Other methods,
+    including HEAD, return 405 after earlier checks. Allow is GET, OPTIONS
+    on collection and PUT, DELETE, OPTIONS on member. HEAD never carries
+    response content, including errors from authentication/rate layers.
+    OPTIONS retains existing unauthenticated CORS preflight behavior.
+  errors: |
+    Wishlist errors use application/problem+json, even the 406 explanation,
+    except HEAD has no body. No tokens, account IDs, stack traces, database
+    detail or reflected bodies in errors. No extra machine-readable error code.
+    Clients branch on status/type, not detail wording. Gateway instance is the
+    public path without query; forwarded Items instance retains the internal
+    path without query. Every wishlist response carries Cache-Control: no-store.
+  unchanged-infrastructure: Existing CORS origins, rate settings, token caches and upstream timeout configuration remain unchanged.
+  retries: |
+    No ETags, conditional writes, cookie authentication, idempotency keys or
+    automatic application write retries. 204 follows commit. A lost response
+    can mean unknown completion; reload or manually retry the same explicit
+    operation. Do not automatically replay after login.
+  concurrency: |
+    Same-account writes serialize across instances using transaction-scoped
+    PostgreSQL advisory locking. Maximum lock wait is five seconds, then
+    rollback/503. Other configured upstream timeouts may happen first.
+    Commit order resolves opposing bookmark writes. Failed transactions leave
+    no partial changes. GET may see the previous committed snapshot during a
+    pending write. Product deletion cascades atomically. A new insert losing
+    the product-FK race rolls back with 404; unrelated constraint failures
+    cannot be labeled product-not-found. A duplicate PUT may return 204 even
+    if overlapping product deletion already removed its bookmark; it does not
+    promise survival. The next GET excludes deleted products. No explicit
+    product-row lock is added. See data.md for transaction flows.
+paths:
+  /items/wishlist:
+    get:
+      operationId: getWishlist
+      summary: Read the signed-in account's wishlist
+      description: |
+        Zero to 100 current products, newest saved first; equal saved times
+        sort by product UUID ascending. One committed joined-statement snapshot,
+        not saved product snapshots or live updates. Empty result is [].
+        No pagination, account ID, saved time, prices or images are returned.
+      responses:
+        '200':
+          description: Current saved products
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: '#/components/schemas/WishlistProduct' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '502': { $ref: '#/components/responses/BadGateway' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+        '504': { $ref: '#/components/responses/Timeout' }
+    head:
+      operationId: rejectWishlistHead
+      summary: HEAD is unsupported; all HEAD responses are bodyless
+      responses:
+        '405': { $ref: '#/components/responses/CollectionHeadRejected' }
+        default:
+          description: Earlier-layer login/rate/upstream rejection; same status/headers as the corresponding error, without content.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            WWW-Authenticate: { description: Bearer on 401 only, schema: { type: string } }
+  /items/wishlist/{itemId}:
+    parameters:
+      - $ref: '#/components/parameters/WishlistItemId'
+    put:
+      operationId: saveWishlistProduct
+      summary: Ensure the product is saved
+      description: |
+        Check product existence before capacity. Missing product is 404;
+        stock quantity does not restrict saving. An existing bookmark succeeds
+        even at capacity and preserves its saved time/position. Otherwise a
+        new bookmark at 100 is 409. Removing and later saving gives a new time.
+        Inventory is unchanged. See concurrency rules for product-deletion overlap.
+      responses:
+        '204': { $ref: '#/components/responses/WriteConfirmed' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/ProductMissing' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '409': { $ref: '#/components/responses/WishlistFull' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '502': { $ref: '#/components/responses/BadGateway' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+        '504': { $ref: '#/components/responses/Timeout' }
+    delete:
+      operationId: removeWishlistProduct
+      summary: Ensure the account's bookmark is absent
+      description: |
+        Only removes this account/product pair. Absent bookmark succeeds even
+        if the product is deleted/nonexistent. Inventory is unchanged.
+      responses:
+        '204': { $ref: '#/components/responses/WriteConfirmed' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '406': { $ref: '#/components/responses/NotAcceptable' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '502': { $ref: '#/components/responses/BadGateway' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+        '504': { $ref: '#/components/responses/Timeout' }
+    head:
+      operationId: rejectWishlistMemberHead
+      summary: HEAD is unsupported; all HEAD responses are bodyless
+      responses:
+        '405': { $ref: '#/components/responses/MemberHeadRejected' }
+        default:
+          description: Earlier-layer login/rate/upstream rejection; same status/headers as the corresponding error, without content.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            WWW-Authenticate: { description: Bearer on 401 only, schema: { type: string } }
+  /items/{id}:
+    delete:
+      operationId: deleteProduct
+      summary: Delete a product and atomically cascade its bookmarks
+      description: |
+        Preserve existing catalog DELETE contract: any gateway-authenticated
+        account may delete, without a new role/ownership restriction. Hard-delete
+        the product and all its bookmarks for every account in one transaction.
+        Repeating after absence is 404, not idempotent 204. Rollback leaves no
+        partial bookmark deletion. Existing product-deletion domain-event
+        behavior is unchanged; no wishlist event, reservation or response field.
+        No required body or query options; unused body/query input is ignored.
+        No new error representation or retry policy. Existing error-URI
+        differences are preserved. No new Accept/method rules are imposed here.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Existing UUID product path parameter; invalid UUID returns 400.
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Product and all its bookmarks deleted; no body. }
+        '400':
+          description: Items invalid UUID (https://api.example.com/errors/bad-request) or gateway malformed token (https://api.onlineshop.com/errors/bad-request).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductDeleteProblem' }
+        '401':
+          description: Gateway missing/invalid/expired token; https://api.onlineshop.com/errors/unauthorized.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductDeleteProblem' }
+        '404':
+          description: Items product absent; https://api.example.com/errors/item-not-found.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductDeleteProblem' }
+        '429':
+          description: Configured gateway limit; https://api.onlineshop.com/errors/too-many-requests.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductDeleteProblem' }
+        '500':
+          description: Unexpected Items failure; https://api.example.com/errors/internal-server-error; generic safe detail.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductDeleteProblem' }
+        '502':
+          description: Gateway upstream/auth exchange failure; https://api.onlineshop.com/errors/bad-gateway.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductDeleteProblem' }
+        '503':
+          description: Auth unavailable; https://api.onlineshop.com/errors/service-unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductDeleteProblem' }
+        '504':
+          description: Auth timeout; https://api.onlineshop.com/errors/gateway-timeout.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductDeleteProblem' }
+components:
+  securitySchemes:
+    BearerLogin:
+      type: http
+      scheme: bearer
+      description: Existing opaque login token validated by the gateway; not a JWT requirement.
+  parameters:
+    WishlistItemId:
+      name: itemId
+      in: path
+      required: true
+      description: Case-insensitive 36-character hyphenated UUID; no version restriction; malformed is 400.
+      schema:
+        type: string
+        pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+  schemas:
+    WishlistProduct:
+      type: object
+      additionalProperties: false
+      required: [id, name, quantity, description]
+      properties:
+        id:
+          type: string
+          pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        name: { type: string, description: Current product name. }
+        quantity: { type: integer, description: Current stock quantity. }
+        description: { type: string, description: Current product description; null normalized to empty string. }
+    Problem:
+      type: object
+      required: [type, title, status, detail, instance]
+      properties:
+        type: { type: string, format: uri, description: Absolute error URI specified by response. }
+        title: { type: string, description: HTTP reason phrase matching status. }
+        status: { type: integer, description: Must match actual HTTP status. }
+        detail: { type: string, description: Safe explanation; exact wording is not a client contract. }
+        instance: { type: string, description: Gateway public or Items internal request path without query. }
+    WishlistProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - properties:
+            type:
+              type: string
+              description: https://api.onlineshop.com/errors/ plus the response's specified suffix.
+            status: { enum: [400, 401, 404, 405, 406, 409, 429, 500, 502, 503, 504] }
+    ProductDeleteProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - properties:
+            type:
+              type: string
+              description: Existing Items https://api.example.com/errors/ or gateway https://api.onlineshop.com/errors/ URI specified by response.
+            status: { enum: [400, 401, 404, 429, 500, 502, 503, 504] }
+  headers:
+    NoStore:
+      description: Private wishlist data must not be cached.
+      schema: { type: string, const: no-store }
+    BearerChallenge:
+      schema: { type: string, const: Bearer }
+  responses:
+    WriteConfirmed:
+      description: Explicit operation committed; 204 has no content.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+    BadRequest:
+      description: 400 Bad Request; type https://api.onlineshop.com/errors/bad-request. Invalid body/query/UUID, or malformed token rejected by gateway.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/WishlistProblem' }
+    Unauthorized:
+      description: 401 Unauthorized; type https://api.onlineshop.com/errors/unauthorized. Missing/invalid/expired login or invalid internal account identity.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        WWW-Authenticate: { $ref: '#/components/headers/BearerChallenge' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/WishlistProblem' }
+    ProductMissing:
+      description: 404 Not Found; type https://api.onlineshop.com/errors/item-not-found. PUT product missing, including product-FK insert race.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/WishlistProblem' }
+    MethodNotAllowed:
+      description: 405 Method Not Allowed; type https://api.onlineshop.com/errors/method-not-allowed. Unsupported non-HEAD method; see path-specific Allow values in x-wishlist-protocol.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        Allow: { schema: { type: string }, description: 'GET, OPTIONS for collection; PUT, DELETE, OPTIONS for member.' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/WishlistProblem' }
+    CollectionHeadRejected:
+      description: |
+        405 Method Not Allowed; HEAD has no response content, even an error
+        envelope. Retain Content-Type application/problem+json. OpenAPI ignores
+        response-header entries named Content-Type, so this media-header rule
+        is descriptive and verified by protocol acceptance AC-11.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        Allow: { schema: { type: string, const: 'GET, OPTIONS' } }
+    MemberHeadRejected:
+      description: |
+        405 Method Not Allowed; HEAD has no response content, even an error
+        envelope. Retain Content-Type application/problem+json. OpenAPI ignores
+        response-header entries named Content-Type, so this media-header rule
+        is descriptive and verified by protocol acceptance AC-11.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        Allow: { schema: { type: string, const: 'PUT, DELETE, OPTIONS' } }
+    NotAcceptable:
+      description: 406 Not Acceptable; type https://api.onlineshop.com/errors/not-acceptable. Accept does not permit supported representation; error may still use problem JSON.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/WishlistProblem' }
+    WishlistFull:
+      description: 409 Conflict; type https://api.onlineshop.com/errors/wishlist-full. New save exceeds 100; detail states that limit.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/WishlistProblem' }
+    RateLimited:
+      description: 429 Too Many Requests; type https://api.onlineshop.com/errors/too-many-requests. Existing configured gateway rate limit.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/WishlistProblem' }
+    InternalError:
+      description: 500 Internal Server Error; type https://api.onlineshop.com/errors/internal-server-error. Unexpected Items failure; generic safe detail.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/WishlistProblem' }
+    BadGateway:
+      description: 502 Bad Gateway; type https://api.onlineshop.com/errors/bad-gateway. Invalid upstream response, unexpected gateway-auth failure, or failed exchange not classed as unavailable/timeout.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/WishlistProblem' }
+    Unavailable:
+      description: 503 Service Unavailable; type https://api.onlineshop.com/errors/service-unavailable. Auth/Items/database unavailable or database lock wait expires.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/WishlistProblem' }
+    Timeout:
+      description: 504 Gateway Timeout; type https://api.onlineshop.com/errors/gateway-timeout. Gateway auth/upstream timeout.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/WishlistProblem' }
