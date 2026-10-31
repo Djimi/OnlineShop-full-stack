@@ -20,6 +20,12 @@ permissions:
   - action: question
     resource: "*"
     effect: allow
+  - action: execute
+    resource: "*"
+    effect: allow
+  - action: opencode_models
+    resource: "*"
+    effect: allow
   - action: edit
     resource: "spec/changes/*/workflow/*"
     effect: allow
@@ -88,6 +94,10 @@ validator, runner or setup is required.
 - Discover available IDs/settings from the active harness; never guess them from
   display names. Give a short reason for each assignment; reuse named assignments
   across steps to avoid repetition. Cover any permitted auditor investigation too.
+- In OpenCode, use Code Mode `search` to discover `opencode.models`, then query
+  valid IDs/variants. Apply explicit selections as `provider/model#variant`.
+  Both `execute` and `opencode_models` must be allowed: the catalog filters
+  namespaced tools separately, even when they do not request runtime approval.
 - Record thinking using the harness's exact setting, not a normalized scale across
   providers. Distinguish explicit values, inherited defaults, unsupported controls
   and unknown values; do not present inherited/unknown settings as confirmed.

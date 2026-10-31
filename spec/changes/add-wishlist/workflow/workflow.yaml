@@ -1,0 +1,388 @@
+schema: prompt-guided-delivery
+feature: add-wishlist
+revision: W1
+status: awaiting_human
+source_of_truth: workflow.yaml
+diagram: workflow.mmd
+enforcement: Prompt-guided coordination; not authenticated approval or automated enforcement.
+baseline:
+  date: '2026-10-31'
+  source_revision: unknown
+  local_changes: unknown
+  freshness: Planning documents read directly; code/tooling observations remain planner observations until T00.
+  plan_revision: R3 APPROVED
+  specification_approval: ../review.md#final-human-approval
+  plan_approval: ../plan.md#decisions-and-approval-history
+  canonical_inputs:
+    - ../specification.md
+    - ../proposal.md
+    - ../requirements.md
+    - ../design.md
+    - ../data.md
+    - ../acceptance.md
+    - ../plan.md
+    - ../review.md
+    - context.md
+  contracts:
+    - {path: ../contracts/http.openapi.yaml, declared_version: '1.0', revision: unknown}
+    - {path: ../contracts/database.sql, revision: unknown}
+    - {path: ../contracts/frontend.md, revision: unknown}
+  decisions:
+    - ../adr/0001-private-wishlist-in-items.md
+    - ../adr/0002-wishlist-api-and-access-boundary.md
+    - ../adr/0003-wishlist-persistence-design.md
+    - ../adr/0004-wishlist-contract-and-delivery-details.md
+    - ../adr/0005-wishlist-review-corrections.md
+  instructions:
+    - ../../../../AGENTS.md
+    - ../../../../Items/AGENTS.md
+    - ../../../../api-gateway/AGENTS.md
+    - ../../../../frontend/AGENTS.md
+    - ../../../../docs/TESTING_STRATEGY.md
+    - ../../../../docs/API_DESIGN.md
+    - ../../../README.md
+  revisions: No git hashes exposed by current file tools; T00 must establish revision/local-change inventory or report unavailable.
+  profiles: ../../../../.opencode/agents/workflow/
+  profile_availability: All named stage profiles exposed by delegation interface and found on disk.
+coordinator:
+  assignment: coordinate
+  identity: GPT-6.1 Sol; developer-provided identity
+  session_id: unavailable
+  parent_session: unavailable
+  retrieval_locator: {workspace: /home/dpm/CodingProjects/OnlineShop-full-stack, native_session: unavailable}
+  access_limit: Current interface exposes neither coordinator native session ID nor transcript-retention guarantee.
+  observed:
+    harness: OpenCode environment per developer instructions
+    provider: openai per developer identity
+    model: gpt-6.1-sol per developer identity
+    thinking: unknown; runtime value not exposed
+execution_policy:
+  sequential: true
+  foreground_only: true
+  overlap_workers: false
+  recursive_coordinator: forbidden
+  max_rounds_per_loop: 3
+  gate_before_each_subflow: true
+  model_changes: Revise workflow and obtain renewed approval before affected execution.
+  approval_scope: Workflow approval never substitutes for subflow approval or tooling setup permission.
+  component_split: Items I1/I2, gateway/deployment I3, cohesive frontend I4; no per-file implementers.
+workflow_approval:
+  revision: W1
+  classification: unresolved
+  actual_answer: >-
+    I cannot see what designer and reviewir can loop each other up to 3 times (in the diagram).
+    Also these D0, I1, etc. can we add links to the documents, so I can click them and be
+    redirected for moore details . Also can we create the option to choose between agent
+    and embedded execution - i.e. embedded will mean that e2e, integration, unit tests, etc
+    will be still visible, but will be executed within one section. after that we can have
+    another agent to review all of them. In that we avoid havign possible for runnin 100
+    agents for that workflow. ofcouse, we can still have that vertical slicing you created.
+    all of these should be properly visualizer . I want to modify the workflow midnset,
+    not to fix that concrete diagrams. So tell me what I should put as a prompt in another
+    agent to update the workflow agents/decsription
+  source: Current conversation, Approve workflow W1 question; native message ID unavailable.
+  pending_decision: Human requests reusable workflow-policy changes through another agent; W1 not approved and execution remains stopped.
+  scope: Exact W1 definition, assignments, loops, dependencies and explicit deferrals.
+assignment_selection:
+  classification: approved_settings_only
+  actual_answer: Recommended model split
+  source: Current conversation question, Execution assignments; native message ID unavailable.
+  execution_authority: false
+model_discovery:
+  source: Code Mode search(opencode.models), then opencode.models(provider=openai), current conversation
+  harness: OpenCode
+  delegation_interface: functions.subagent(agent, model=provider/model#variant), foreground
+  exact_model_variant_supported: true
+  coordinator_override_supported: false
+  limitation: Coordinator stays on current model with inherited/unknown thinking; no unsupported override claimed.
+execution_assignments:
+  coordinate:
+    role: coordinator
+    harness: OpenCode
+    model_developer: OpenAI
+    serving_provider: openai
+    route: Current session; underlying routing details unavailable
+    model_id: openai/gpt-6.1-sol
+    thinking: {policy: inherited_default, value: unknown}
+    reason: High-level coordination only; current session cannot be reconfigured through delegation.
+  build:
+    role: Investigation, test writing, implementation and verification
+    harness: OpenCode
+    model_developer: OpenAI
+    serving_provider: openai
+    route: OpenCode openai provider; underlying routing details unavailable
+    model_id: openai/gpt-6-luna
+    thinking: {policy: explicit, variant: max}
+    selection: openai/gpt-6-luna#max
+    reason: Repository execution and controlled protocol/concurrency work.
+  design_docs:
+    role: Low-level design, design review, documentation writing and review
+    harness: OpenCode
+    model_developer: OpenAI
+    serving_provider: openai
+    route: OpenCode openai provider; underlying routing details unavailable
+    model_id: openai/gpt-6.1-sol
+    thinking: {policy: explicit, variant: medium}
+    selection: openai/gpt-6.1-sol#medium
+    reason: Contract-consistent design and concise evidence-based documentation.
+  review:
+    role: Technical test/code review and compliance audit
+    harness: OpenCode
+    model_developer: OpenAI
+    serving_provider: openai
+    route: OpenCode openai provider; underlying routing details unavailable
+    model_id: openai/gpt-6.1-terra
+    thinking: {policy: explicit, variant: medium}
+    selection: openai/gpt-6.1-terra#medium
+    reason: Independent artifact inspection and difficult correctness/security review; model diversity is not proof.
+tooling_applicability:
+  source: ../plan.md#coverage-and-mutation-applicability--approved-with-r3
+  revalidate_at: I0
+  setup_requested: false
+  Items: {coverage: 'Applicable: existing JaCoCo, actual unit coverage >90%', mutation: 'Out of scope: no PIT'}
+  api-gateway: {coverage: 'Out of scope: absent tooling', mutation: 'Out of scope: absent tooling'}
+  frontend: {coverage: 'Out of scope: absent tooling', mutation: 'Out of scope: absent tooling'}
+  e2e-tests: {coverage: 'Out of scope: absent tooling', mutation: 'Out of scope: absent tooling'}
+  rule: Absent-tool checks are neither passed nor blocking; existing-tool failures remain findings. No implicit setup.
+  frontend_low_level_automation: Not applicable under approved manual UI level; no new unit/browser framework.
+preflight:
+  requirements: FR-01–08, SEC-01–02, UX-01–04, DEL-01–02, API-01–02, UI-01, DATA-01 mapped by plan to AC-01–16.
+  dependency_order: I0 -> D0 -> I1 -> I2 -> I3 -> G1 -> I4 -> I5 -> C0 -> G2 -> I6 -> FINAL -> ARCHIVE-HANDOFF
+  shared_preparation: T00 and shared low-level design once; increment workers revalidate their inputs, not repeat preparation.
+  unresolved_intent: None reported in approved specification; workers escalate conflicts, never infer missing requirements.
+  unresolved_facts: Source revision, local changes, isolated resource ownership, runtime tools and execution capability require T00 evidence.
+  context_enrichment: Not proposed; preserve planner map unchanged. New direct enrichment requires a revised authorized scope.
+  contract_tests: Explicitly deferred; protocol integration tests are not new contract-testing tooling.
+delegation_contract:
+  required_inputs:
+    - Stable subflow/task/step ID, round, bounded component scope, approved W1 and subflow gate reference.
+    - Approved assignment plus exact selection, requested settings distinct from runtime observations.
+    - Canonical specification/contracts/plan/context and relevant preceding evidence/review findings.
+    - Applicable root/module/testing instructions and per-module tooling table; no setup request.
+    - Exact unique report path under workflow/artifacts/, expanded from step ID and round before launch.
+  report_pattern: artifacts/W1-{step_id}-r{round}-a{attempt}.md
+  required_report: Task/round, requirement links, changed paths, actual commands/results, evidence, findings and outcome; file even when blocked.
+  safety: Observable tests; no assumed requirements, execution-state edits, unapproved commits, deployments or live-service calls.
+  resources: Local isolated fresh dependencies only; establish ownership before cleanup; never reset existing/shared volumes.
+  decision_escalation: Workers return human decisions to coordinator; no contract/design changes without owner approval.
+  metadata:
+    capture: Immediately retain returned session ID, parent/attempt links and workspace/native-session locator, even on interruption.
+    requested: Assignment reference, harness, provider/model and exact variant.
+    observed: Harness/provider/model/thinking with source, or explicit unavailable reason. Requested settings are not runtime evidence.
+    mismatch: Stop affected execution and reconcile with human; no silent fallback.
+    retention: Session reference is non-secret retrieval navigation, not a guarantee of retained transcript/access.
+  attempt_fields:
+    - agent
+    - step_id
+    - round
+    - attempt
+    - approved_assignment
+    - requested_settings
+    - observed_settings_and_source_or_unknown_reason
+    - session_id_and_retrieval_locator
+    - parent_reference
+    - status_and_outcome
+    - commands_test_results_review_verdict
+    - evidence_paths
+  file_presence_check: Coordinator checks required artifact existence only; technical correctness belongs to reviewers.
+loop_policy:
+  writer_reviewer: Maximum three rounds per named pair, end on APPROVED; fixes go to writer.
+  rejection: Preserve findings and evidence; retry writer then reviewer within remaining rounds.
+  exhausted_or_unclear: HITL after third rejection or unclear requirements; never extend silently.
+  verification_failure: Reopen affected writer/reviewer loop and downstream stages with human gate; exhausted loops remain blocked.
+  transitions: pending -> awaiting_human -> running -> completed; failures -> blocked; new skips require explicit human approval.
+  completion: Writing is not passing tests. Test-first approval can accept evidenced behavioral red, never compilation/infrastructure failure.
+  attempts: Append-only history; interrupted running attempts reconciled before replacement.
+  revision_changes: Renew workflow approval; reopen affected dependents; unaffected evidence retained only by explicit human reaffirmation.
+subflow_defaults: &defaults
+  status: pending
+  current_step: null
+  round_limit: 3
+  human_gate: Explicit question before starting, naming scope, bounded loops, expected reports and risks.
+  approval_record: {classification: unresolved, actual_answer: null, workflow_revision: W1, source: null}
+  transitions: Named pairs follow loop_policy; completed only after required approvals and assembled checks.
+  notes: []
+  attempt_history: []
+subflows:
+  - <<: *defaults
+    id: I0
+    plan_tasks: [T00]
+    dependencies: []
+    scope: Read-only prerequisite baseline, module tooling applicability, available commands/runtime and non-destructive fresh-resource plan.
+    risks: Stale input, unowned resources or unavailable execution tools block delivery; absent coverage/PIT tools do not.
+    steps:
+      - {id: I0-prerequisites, profile: workflow/verifier, assignment: build, status: pending}
+    expected_outputs: [Prerequisite report; revision/local changes or explicit limitation; isolated resource ownership and tooling matrix]
+  - <<: *defaults
+    id: D0
+    plan_tasks: [T11, T20, T30, T31, T40, T41]
+    dependencies: [I0]
+    scope: One bounded shared low-level design, preserving approved interfaces and component boundaries; later workers revalidate it against actual increments.
+    risks: Contract changes return to specification owner; this is not permission to redesign approved locking/state policies.
+    loops: [{writer: D0-design, reviewer: D0-review, max_rounds: 3}]
+    steps:
+      - {id: D0-design, profile: workflow/low-level-designer, assignment: design_docs, status: pending}
+      - {id: D0-review, profile: workflow/design-reviewer, assignment: design_docs, status: pending}
+    expected_outputs: [Bounded low-level design report and independent design verdict]
+  - <<: *defaults
+    id: I1
+    plan_tasks: [T10, T11]
+    dependencies: [D0]
+    requirements: [FR-01, FR-03, FR-05, FR-06, FR-07, SEC-01, DATA-01, API-01, AC-02, AC-03, AC-04, AC-05, AC-16]
+    scope: Cohesive Items private API/storage slice; serialization included now, not deferred to I2.
+    risks: Actual init SQL, seed preservation, transaction/error correctness and account isolation.
+    loops:
+      - {writer: I1-integration, reviewer: I1-integration-review, max_rounds: 3}
+      - {writer: I1-unit, reviewer: I1-unit-review, max_rounds: 3}
+      - {writer: I1-implement, reviewer: I1-code-review, max_rounds: 3}
+    steps:
+      - {id: I1-integration, profile: workflow/integration-writer, assignment: build, status: pending}
+      - {id: I1-integration-review, profile: workflow/integration-reviewer, assignment: review, status: pending}
+      - {id: I1-unit, profile: workflow/low-level-test-writer, assignment: build, status: pending}
+      - {id: I1-unit-review, profile: workflow/low-level-test-reviewer, assignment: review, status: pending}
+      - {id: I1-implement, profile: workflow/implementer, assignment: build, status: pending}
+      - {id: I1-code-review, profile: workflow/code-reviewer, assignment: review, status: pending}
+      - {id: I1-assembled, profile: workflow/verifier, assignment: build, status: pending}
+    expected_outputs: [Reviewed expected-red HTTP/SQL and focused unit evidence, implemented slice review, green slice and applicable Items coverage]
+  - <<: *defaults
+    id: I2
+    plan_tasks: [T20]
+    dependencies: [I1]
+    requirements: [FR-04, FR-08, API-02, DATA-01, AC-06, AC-07, AC-08]
+    scope: Same Items component; deterministic two-instance races, rollback/FK classification and catalog deletion regressions.
+    risks: Unexercised schedules are inconclusive; no sleeps-as-proof, application product-row locks or invented test-control endpoints.
+    loops:
+      - {writer: I2-integration, reviewer: I2-integration-review, max_rounds: 3}
+      - {writer: I2-unit, reviewer: I2-unit-review, max_rounds: 3}
+      - {writer: I2-implement, reviewer: I2-code-review, max_rounds: 3}
+    steps:
+      - {id: I2-integration, profile: workflow/integration-writer, assignment: build, status: pending}
+      - {id: I2-integration-review, profile: workflow/integration-reviewer, assignment: review, status: pending}
+      - {id: I2-unit, profile: workflow/low-level-test-writer, assignment: build, status: pending}
+      - {id: I2-unit-review, profile: workflow/low-level-test-reviewer, assignment: review, status: pending}
+      - {id: I2-implement, profile: workflow/implementer, assignment: build, status: pending}
+      - {id: I2-code-review, profile: workflow/code-reviewer, assignment: review, status: pending}
+      - {id: I2-assembled, profile: workflow/verifier, assignment: build, status: pending}
+    expected_outputs: [Every T20 schedule and side effect evidenced, reviewed corrections if needed, green concurrency/catalog checks and Items coverage]
+  - <<: *defaults
+    id: I3
+    plan_tasks: [T30, T31]
+    dependencies: [I2]
+    requirements: [SEC-01, SEC-02, API-01, API-02, DEL-01, AC-02, AC-08, AC-09, AC-10, AC-11, AC-16]
+    scope: One gateway/deployment increment; public API E2E and HTTP integration before corresponding implementation.
+    risks: Header spoofing/accessor gaps, undiscovered tests, HEAD/error regressions and direct private-service publication.
+    loops:
+      - {writer: I3-e2e, reviewer: I3-e2e-review, max_rounds: 3}
+      - {writer: I3-integration, reviewer: I3-integration-review, max_rounds: 3}
+      - {writer: I3-unit, reviewer: I3-unit-review, max_rounds: 3}
+      - {writer: I3-implement, reviewer: I3-code-review, max_rounds: 3}
+    steps:
+      - {id: I3-e2e, profile: workflow/e2e-writer, assignment: build, status: pending}
+      - {id: I3-e2e-review, profile: workflow/e2e-reviewer, assignment: review, status: pending}
+      - {id: I3-integration, profile: workflow/integration-writer, assignment: build, status: pending}
+      - {id: I3-integration-review, profile: workflow/integration-reviewer, assignment: review, status: pending}
+      - {id: I3-unit, profile: workflow/low-level-test-writer, assignment: build, status: pending}
+      - {id: I3-unit-review, profile: workflow/low-level-test-reviewer, assignment: review, status: pending}
+      - {id: I3-implement, profile: workflow/implementer, assignment: build, status: pending}
+      - {id: I3-code-review, profile: workflow/code-reviewer, assignment: review, status: pending}
+      - {id: I3-assembled, profile: workflow/verifier, assignment: build, status: pending}
+    expected_outputs: [Public protocol/identity matrix, isolated deployment and API E2E results, unchanged-behavior regressions, I1–I3 risk-gate summary]
+  - <<: *defaults
+    id: G1
+    plan_tasks: [G1]
+    dependencies: [I3]
+    scope: Human evidence review of schema, integrity/races, identity, protocol and private ingress before frontend investment.
+    steps: [{id: G1-decision, status: human_only}]
+    expected_outputs: [Explicit human continue/reject decision with evidence links]
+  - <<: *defaults
+    id: I4
+    plan_tasks: [T40, T41]
+    dependencies: [G1]
+    requirements: [FR-01, FR-02, UX-01, UX-02, UX-03, UX-04, UI-01, AC-01, AC-12, AC-13, AC-14, AC-15]
+    scope: Complete session-safe shared frontend state/client first, then controls/page/navigation; one cohesive writer/reviewer pair.
+    risks: Delayed previous-session 401, stale reads and incomplete manual scheduling cannot be assumed safe.
+    loops:
+      - {writer: I4-manual-e2e, reviewer: I4-e2e-review, max_rounds: 3}
+      - {writer: I4-implement, reviewer: I4-code-review, max_rounds: 3}
+    steps:
+      - {id: I4-manual-e2e, profile: workflow/e2e-writer, assignment: build, status: pending, mode: Manual checklist and observed expected-red controlled browser schedules; no framework}
+      - {id: I4-e2e-review, profile: workflow/e2e-reviewer, assignment: review, status: pending}
+      - {id: I4-low-level-tests, status: skipped, reason: Approved R3 manual UI verification level; no frontend unit framework or script; no new tooling}
+      - {id: I4-implement, profile: workflow/implementer, assignment: build, status: pending, ordering: T40 state/client before T41 views}
+      - {id: I4-code-review, profile: workflow/code-reviewer, assignment: review, status: pending}
+      - {id: I4-assembled, profile: workflow/verifier, assignment: build, status: pending}
+    expected_outputs: [Schedule-by-schedule manual results, real-backend customer flow, accessibility/mobile checks, local and Compose-container lint/build]
+  - <<: *defaults
+    id: I5
+    plan_tasks: [T50]
+    dependencies: [I4]
+    requirements: [DEL-02, AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-10, AC-11, AC-12, AC-13, AC-14, AC-15, AC-16]
+    scope: Full isolated fresh-stack verification, all applicable module/API checks, manual customer/session schedules and previous-code rollback with additive data retained.
+    risks: No component-green inference; missing schedules or unexplained failures prevent acceptance.
+    steps: [{id: I5-full, profile: workflow/verifier, assignment: build, status: pending}]
+    expected_outputs: [Full verification report, AC ledger, actual revisions/resources/commands, quality applicability, rollback and manual browser evidence]
+  - <<: *defaults
+    id: C0
+    plan_tasks: [T50]
+    dependencies: [I5]
+    scope: Independent full requirement/contract-to-implementation-and-evidence compliance review.
+    steps: [{id: C0-audit, profile: workflow/compliance-auditor, assignment: review, status: pending}]
+    permitted_child:
+      profile: workflow/context
+      assignment: build
+      mode: report-only investigation
+      scope: Focused gaps in approved feature audit only; sequential foreground; no map/code/plan edits.
+      max_children_per_audit_attempt: 3
+      report_pattern: artifacts/W1-C0-audit-r{round}-a{attempt}-child{child}.md
+      history: Auditor returns all child requested/observed settings and sessions for append to this workflow history.
+    expected_outputs: [Independent requirement traceability, APPROVED/REJECTED/BLOCKED verdict and any child reports/metadata]
+  - <<: *defaults
+    id: G2
+    plan_tasks: [G2]
+    dependencies: [C0]
+    scope: R3 acceptance gate on I5 verification and compliance before T60 documentation.
+    steps: [{id: G2-decision, status: human_only}]
+    expected_outputs: [Explicit acceptance/rejection of verified implementation; final handoff still requires documentation review]
+  - <<: *defaults
+    id: I6
+    plan_tasks: [T60]
+    dependencies: [G2]
+    scope: Verified current domain/architecture and affected service/API/deployment documentation only; preserve incomplete unrelated baselines.
+    risks: Do not promote unverified behavior, rewrite approved contracts or archive as a finishing side effect.
+    loops: [{writer: I6-docs, reviewer: I6-doc-review, max_rounds: 3}]
+    steps:
+      - {id: I6-docs, profile: workflow/documentation-writer, assignment: design_docs, status: pending}
+      - {id: I6-doc-review, profile: workflow/documentation-reviewer, assignment: design_docs, status: pending}
+    expected_outputs: [Affected documentation/current-spec updates from verified evidence, link checks and APPROVED documentation review]
+  - <<: *defaults
+    id: FINAL
+    plan_tasks: [G2, T60]
+    dependencies: [I6]
+    scope: Final human acceptance with full verification, compliance and documentation-review links together.
+    steps: [{id: FINAL-acceptance, status: human_only}]
+    expected_outputs: [Recorded final human decision and explicit separate archival/operator next action]
+  - <<: *defaults
+    id: CONTRACT
+    plan_tasks: [T10, T30, T50]
+    dependencies: []
+    status: skipped
+    current_step: CONTRACT-deferred
+    human_gate: Included explicitly in workflow proposal; already deferred in approved R3.
+    scope: Visible deferred contract-testing stage; no contract tests added initially.
+    steps: [{id: CONTRACT-deferred, status: deferred, reason: R3 and central testing strategy defer consumer/provider and OpenAPI conformance tooling; real-protocol integration remains required}]
+    expected_outputs: [Deferral only; never a passing test claim]
+  - <<: *defaults
+    id: ARCHIVE-HANDOFF
+    plan_tasks: [T60]
+    dependencies: [FINAL]
+    scope: Human/operator handoff only for separate serialized archival and changelog operation; not executed by this coordinator.
+    steps: [{id: ARCHIVE-HANDOFF-owner, status: human_only}]
+    expected_outputs: [Feature/story ID from human and separate owner/authorization; no archive, commit, push or deployment here]
+notes:
+  - author: coordinator
+    source: Current conversation file reads
+    text: Planner context map preserved unchanged; no technical audit, delegation, tests or implementation occurred during workflow preparation.
+  - author: coordinator
+    source: ../plan.md#i6--verified-documentation-and-serialized-finalization-t60
+    text: Preserve G2 before docs; FINAL adds documentation-complete acceptance. Archival portion of T60 remains external operator work, not declared completed.
+attempt_history: []
