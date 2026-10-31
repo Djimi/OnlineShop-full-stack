@@ -81,6 +81,7 @@ source, then follow its references and update any affected guidance or links.
   concept-first, flow-based and concise, following the Style section above.
 - Document verified behavior as current. Keep proposed work and evidence limits
   explicit; preserve immutable archives.
+- Component B doesn't need to mention component A in its docs, if it doesn't use it directly - no need for such coupling when not necessary
 
 ---
 
