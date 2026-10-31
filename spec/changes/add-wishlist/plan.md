@@ -300,8 +300,6 @@ DRAFT/BLOCKED for exact-revision approval. Do not reuse old proof for a replacem
 
 ## Execution handoff
 
-Execution tracking: [workflow YAML W1](workflow/workflow.yaml) and
-[YAML-derived diagram](workflow/workflow.mmd). These links do not authorize execution.
 
 - Canonical plan: this file, **R3 APPROVED**, by explicit human selection above. Context:
   [workflow/context.md](workflow/context.md); workers must verify it against current code.

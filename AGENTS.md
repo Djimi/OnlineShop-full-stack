@@ -67,6 +67,11 @@ You **MUST** be watching about these, as self-improving is a core mechanism to a
 
 ## Documentation Maintenance
 
+Keep instructions and documentation harness-neutral, not just skills. Store shared
+skills in `.agents/skills/`. Mention a harness or its tools only where configuration
+or verified runtime behavior requires it; keep adapter details separate from
+portable procedures so moving agents does not require rewriting their instructions.
+
 Keep affected documentation in sync with every change. Update the most specific
 source, then follow its references and update any affected guidance or links.
 
@@ -122,8 +127,10 @@ remain blocked; agents must not guess, waive the gate or infer approval.
 The agent-delivery workflow contract is maintained in
 [its maintained specification](./docs/agent/workflow/specification.md).
 Update that specification whenever changing the workflow or its planner handoff;
-it records agreed behavior, decisions and verification limits. Keep operating rules
-in the agent prompts themselves, not in a workflow document they must load at runtime.
+it records agreed behavior, decisions and verification limits. Keep specialist
+procedures in explicitly loaded skills, not in a workflow document agents must
+load at runtime. Agent wrappers retain only role, loading and adapter settings;
+orchestrator and explorer keep self-contained operating instructions.
 
 ### Specification layout
 
@@ -150,6 +157,16 @@ implementation; archive and changelog updates are one serialized operation.
 Use only the files needed for clear reading; the layout is not a file checklist.
 
 # Subagent strategy
+
+Any primary agent or subagent may delegate focused read-only investigation to
+`explorer` within its authorized scope, concurrently when useful and supported.
+Do not impose a fixed count or duplicate work. Explorers may inspect repository
+and safe public sources, but may not edit, commit, start services, call live
+authenticated systems, decide requirements, ask humans for a parent or delegate
+children. A request is not safe merely because it uses GET. Keep secrets out of
+queries and evidence; return cited facts, freshness, gaps and available session
+metadata. Parents verify findings and retain useful evidence. Explorer concurrency
+does not authorize concurrent specialist delivery workers.
 
 Always start the appropriate model for the task. Ideally:
 

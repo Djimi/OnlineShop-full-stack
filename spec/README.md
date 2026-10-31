@@ -140,8 +140,9 @@ reviewed/accepted evidence; detailed execution state remains in workflow records
 
 The [workflow specification](../docs/agent/workflow/specification.md) records agreed
 direction, rationale, open decisions and implementation status. Update it whenever
-the workflow or planner handoff changes. Agent prompts contain their own operating
-instructions; the document is a maintained specification, not a runtime dependency.
+the workflow or planner handoff changes. Thin specialist agents explicitly load
+portable skills from `.agents/skills/`; orchestrator and explorer are self-contained.
+The document is a maintained specification, not a runtime dependency.
 The planner preserves discovery in `workflow/context.md` inside the owning change,
 using [the context template](templates/workflow-context.md). Context maps are
 for agents, not required human reading; identify that audience and the planner as
@@ -152,6 +153,8 @@ Agent-led orchestration requires separate human workflow/subflow authorization;
 approved plans alone do not authorize delegation. See the
 [usage guide](../docs/agent/workflow/README.md) for profiles and entry points. This is not
 an autonomous runner or tamper-proof enforcement of agent behavior.
+Skills also support direct human-managed execution and handoffs without workflow YAML;
+same-session self-review does not satisfy independent review.
 Workflow proposals show agent, harness, provider/model and thinking assignments;
 execution records preserve observed settings and session retrieval references
 separately from those plans.

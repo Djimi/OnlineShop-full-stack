@@ -108,6 +108,15 @@ Compilation/infrastructure failures do not establish that expected red state.
 Explicit expected-red commits follow the policy above; this does not waive other
 verification requirements.
 
+One testing writer and a separate testing reviewer own the applicable unit/slice,
+integration and E2E levels through explicit level skills. The approved test matrix,
+not an agent's skill choice, determines applicability. Preserve approved manual UI
+checks where no automation is requested. Implementers must not change tests,
+fixtures or configuration that effectively changes the test contract; stop and
+request explicit human authority with the correct test owner instead. Code review
+checks the actual diff for deleted, renamed, disabled or weakened tests. Reviewers
+inspect tests and writer journals, but do not fix their partner's work.
+
 ### Mutation-testing acceptance (tooling pending)
 
 For the agent delivery workflow, apply coverage and mutation checks independently

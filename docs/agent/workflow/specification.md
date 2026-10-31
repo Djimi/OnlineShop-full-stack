@@ -1,7 +1,10 @@
 # Agent delivery workflow — specification and decisions
 
-**Status:** prompt-driven agent profiles implemented.
-An actual delegated OpenCode delivery run remains unverified.
+**Status:** static skills-first migration implemented and independently approved
+in round 2; see [verification evidence](artifacts/skills-migration-verification.md)
+and [review](artifacts/skills-migration-review.md). The migration session's required
+skill-load probe failed; native role execution is blocked pending discovery/loading
+reconciliation. A full delegated delivery run remains unverified.
 
 ## Purpose
 
@@ -9,7 +12,8 @@ Coordinate bounded work from an approved feature specification and plan.
 Use independent review and explicit human control.
 
 - This document specifies the workflow for maintainers.
-- Each agent prompt contains its own mindset and operating rules.
+- Specialist skills own operating rules; thin agents explicitly load them.
+- Orchestrator and explorer retain self-contained procedures.
 - Agents still read their assigned feature specifications, contracts and plans.
 - Update this document when workflow behavior or responsibilities change.
 
@@ -34,27 +38,26 @@ No answer, dismissal or ambiguity is not approval.
 flowchart TD
   inputs[Approved feature specification, design and plan] --> prepare[Prepare YAML and derive Mermaid]
   prepare --> human[HITL: approve workflow revision]
-  human --> context[Optional authorized context enrichment]
-  context --> e2e[E2E test preparation and review]
-  e2e --> integration[Integration test preparation and review]
-  integration --> contracts[Contract testing: explicitly deferred]
-  contracts --> design[Low-level design and review]
-  design --> tests[Increment unit/slice tests and PIT preparation/review]
-  tests --> code[Bounded component implementation and review]
-  code --> assembled[Assembled-flow verification]
-  assembled -->|Next increment| tests
-  assembled -->|All increments done| verify[Full applicable verification]
-  verify --> audit[Specification-compliance audit]
-  audit --> docs[Documentation update and review]
-  docs --> accept[Final human acceptance]
+  human --> context[Optional authorized shared preparation]
+  context --> slice[HITL: approve slice]
+  slice --> design[Approved design subflow: writer and independent reviewer]
+  design --> tests[Approved combined testing subflow: applicable unit, integration, E2E levels]
+  tests --> code[Approved implementation subflow: writer and independent reviewer]
+  code --> green[Applicable checks green]
+  green --> docs[Approved documentation subflow: writer and independent reviewer]
+  docs --> qa[Approved slice QA]
+  qa -->|Next slice| slice
+  qa -->|All slices done| verify[Approved final assembled QA and full applicable checks]
+  verify --> accept[Final human acceptance]
+  context -.-> contracts[Contract testing: explicitly deferred]
 ```
 
 ### Human gates
 
 1. Approve the workflow revision before execution.
-2. Approve each preparation subflow separately.
-3. For each increment, approve low-level testing, then component implementation.
-4. Approve full verification, compliance and documentation as separate subflows.
+2. Approve useful preparation subflows separately.
+3. Approve each slice and each design, testing, implementation, documentation and QA subflow.
+4. Approve final assembled/full QA separately. No default separate compliance audit.
 5. Give explicit final acceptance.
 
 Internal writer/reviewer rounds run within their approved subflow scope.
@@ -66,13 +69,20 @@ Internal writer/reviewer rounds run within their approved subflow scope.
 - At most two revision/review rounds follow.
 - Approval ends the loop early.
 - Third rejection → HITL. Do not extend the loop or waive findings silently.
+- Resume the same distinct writer and reviewer sessions within a slice; start fresh
+  role sessions for the next slice. Reconcile inaccessible sessions before replacement.
+- Writers verify feedback and return evidence-backed disputes, not unilateral dismissal.
+- Reviewers inspect actual artifacts and writer journal claims. False implemented,
+  tested, fixed or passed claims are findings ranked by consequence, not assumed intent.
 
 ### Scheduling and skips
 
-- Run all delegation sequentially, including independent tasks.
-- Record dependencies for potential future parallelism. Do not enable it now.
-- Only the compliance auditor may delegate sequential report-only investigation.
-- Keep those investigations within the approved audit scope.
+- Delivery specialists remain sequential.
+- Any parent may delegate authorized focused explorer investigations concurrently
+  where supported, without a fixed numerical cap or wasteful duplicate work.
+- Explorers are read-only, safe-public/local-boundary investigators; no edits,
+  commits, service startup, live authenticated actions, human decisions or children.
+- GET is not inherently safe; keep secrets out and verify sources, not agreement.
 - Planner-proposed skips need reasons and workflow approval.
 - Newly discovered skips need HITL.
 - Show skipped/deferred stages. Never report them as passed.
@@ -142,7 +152,8 @@ Internal writer/reviewer rounds run within their approved subflow scope.
 - Treat the map as navigation, not proof.
 - Workers check freshness and receive relevant intervening outputs.
 - Authorize optional enrichment only when useful.
-- Auditor investigations produce reports, not context-map edits.
+- Explorer findings are read-only returns; parents retain useful evidence in their
+  journals/reports. Authorized context enrichment may maintain the map.
 
 ## Execution records
 
@@ -167,7 +178,7 @@ spec/changes/<feature>/
 ### Workflow record
 
 - Revision, input paths and known baseline.
-- Sequential execution policy.
+- Sequential delivery policy with the focused explorer exception.
 - Planned execution assignments for the coordinator and each agent step.
 - Coordinator runtime identity and session/retrieval reference, when exposed.
 - Explicit approval and available source reference.
@@ -182,18 +193,18 @@ Reuse named assignments rather than repeating identical settings.
 Each assignment identifies:
 
 - Agent profile/role and a short selection reason.
-- Harness, such as OpenCode or Codex.
+- Execution runtime.
 - Model developer, serving provider/route and exact provider/model ID.
 - Native thinking level/variant, including whether explicit or inherited.
 
-These are separate dimensions: DeepSeek served by DeepInfra differs from DeepSeek
-served by OpenCode. OpenCode as a provider route does not identify the harness.
+These are separate dimensions: the same model through two serving providers may
+have different settings. A provider route does not identify the execution runtime.
 Do not translate thinking labels into a supposedly equivalent cross-provider scale.
 Record unsupported controls and unknown defaults explicitly.
 
 Discover valid IDs and available settings through the active harness. Profiles do
 not pin models; inheritance remains possible but must be visible in the proposal.
-Cover permitted auditor investigations too. Human-only/skipped/deferred steps do
+Cover permitted explorer investigations too. Human-only/skipped/deferred steps do
 not need model assignments. No worker may silently choose a different assignment.
 
 Check whether the delegation interface can apply the proposed harness/settings.
@@ -215,16 +226,20 @@ launcher or authority to install tooling.
 - Agent, step and round.
 - Approved assignment reference and requested settings, separate from observed
   harness, provider/model and thinking metadata with its source.
-- Harness/session ID and parent session/attempt links, including auditor children.
+- Runtime/session ID and parent session/attempt links, including explorer children.
 - Non-secret retrieval locator: workspace/project plus native session reference or
   retained transcript path. Record unknown/unavailable values with reasons and
   access/retention limits. Never infer observed settings from planned assignments.
 - Status/outcome and output links.
 - Earlier reports and rejected rounds. Do not overwrite history.
+- Fresh actual starting/ending commits and produced commits per resumed round;
+  reviewed work range if distinct from report-only commits; journal/evidence paths;
+  known uncommitted changes or commit failure/unknown reason. Intervening commits
+  mean the next start is not necessarily the previous writer end.
 
 Capture returned session references immediately and preserve them on completion,
 interruption, replacement and resumption, even if no report was produced. The
-auditor returns child metadata to the orchestrator; it does not edit workflow state.
+parent returns child metadata to the orchestrator; workers do not edit workflow state.
 Record the coordinator's session too when exposed. A locator supports investigation
 but does not guarantee transcript access or retention. Do not copy raw transcripts,
 credentials or sensitive prompts into workflow records.
@@ -246,7 +261,14 @@ credentials or sensitive prompts into workflow records.
 #### Diagram
 
 - Derive it solely from YAML after every recorded state change.
-- Group steps by subflow. Label status and round.
+- Group slices/subflows with readable titles and stable IDs, role/session boundaries
+  and applicable test levels under combined ownership. Label current status/round/max.
+- Show writer → reviewer, APPROVED → next stage, REJECTED → same writer within
+  budget, third rejection/unclear intent → HITL, all human gates, slice/final QA and acceptance.
+- Show deferred/skipped stages, especially contract tests; skipped stages are dashed.
+- Derive clickable plan/design/contract and existing journal/report links from YAML.
+  Never invent file links. Use rendering-context-relative paths; restricted clicks
+  need an explicit limitation and adjacent normal Markdown links.
 - Do not maintain its structure independently.
 - Consistency is agent-maintained, not deterministically guaranteed.
 
@@ -272,6 +294,7 @@ Every delegation includes:
 - Prior findings.
 - Approved execution assignment and any required child-investigation assignment.
 - Exact unique report path under `workflow/artifacts/`.
+- Exact journal path, one per role per slice, reused for appended round sections.
 
 Missing scope or report path → block. Do not invent a task.
 
@@ -299,12 +322,56 @@ Without separate authority, workers must not:
 
 - Edit state or approvals.
 - Change approved requirements.
-- Commit, push, archive or deploy.
+- Push, rewrite history, archive or deploy.
 - Call live application/cloud systems.
 
 Public documentation research must not transmit repository-sensitive data.
 Only the orchestrator asks the human.
 Workers return decision needs to their parent.
+
+### Skills, manual use and commits
+
+- Canonical portable procedures live in `.agents/skills/<id>/SKILL.md`; wrappers
+  retain role, required loading and adapter metadata/permissions only.
+- Native skill loading is required. Unavailable required skills/capabilities block;
+  no fallback file-loading system or inline/embedded execution mode is provided.
+- Direct human invocation supplies scope, contracts/inputs, reporting destination
+  and decision authority. No YAML, fabricated workflow IDs or session records are
+  required. Manual roles ask the human; delegated roles escalate through their parent.
+- Review in the author's existing session is not independent review. Use separate
+  execution where independence is required; a skill does not create isolation.
+- Delivery roles, reviewers, documentation roles and QA commit assigned work/reports
+  by default. Reviewers commit reports/journals only, never partner fixes. Inspect
+  starting state, stage only assigned changes, run required checks, no empty commits.
+- Append journals before committing: role/scope/round, inputs, changed paths,
+  feedback dispositions/evidence, fixes, actual commands and expected/observed results,
+  gaps, interruptions, next handoff and available non-secret retrieval references.
+  Preserve history; concise summaries may change. No commit hashes in journals.
+- Workers return actual start/end/produced commits and known uncommitted state;
+  the orchestrator owns YAML metadata. Unknown beats invented state.
+- Specification/planning roles retain existing ownership, approvals and commit
+  authorization. They do not inherit delivery journaling or automatic commits.
+- Coordinator state updates have no new automatic commit authority. No implicit
+  amendments, squash/reset, push, archival or deployment.
+
+### Distributed compliance and QA
+
+- Testing pair traces requirements/contracts to tests; implementation pair checks
+  approved intent against actual behavior; documentation pair checks all affected
+  specs/contracts, guides and agent/skill instructions against verified results.
+- QA executes applicable checks per slice and across the final assembled result,
+  starting owned isolated local components when needed. Image builds and reports
+  alone do not prove success. Record environment, commands, results, effects and gaps.
+- Keep requirement → paths/tests → evidence → satisfied/gap/unknown traceability.
+  No requirement loses an owner when the separate auditor stage is retired.
+- QA routes failures back to the proper bounded pair, reopening affected dependents;
+  it does not fix code/tests. Preserve earlier audit evidence.
+- Documentation covers all affected documents, but cannot silently rewrite approved
+  contracts to match a bug; return changes to the human/owner.
+- Implementers must not edit tests. Required test/design changes stop affected work
+  for evidence, HITL and explicit authority with the correct owner. Ordinary
+  implementation approval is insufficient. Code review checks actual diff including
+  deleted/renamed/disabled/weakened tests and fixtures/config changing test contracts.
 
 ## Testing requirements
 
@@ -327,7 +394,7 @@ Follow [the testing strategy](../../TESTING_STRATEGY.md).
 - Expect green for each implemented part.
 - Compilation/infrastructure failures do not prove expected red.
 - Explicit red test-first commits are permitted, not arbitrary failures.
-- This policy does not give workers commit authority.
+- Delivery commit authority follows the scoped policy above, not merely a red result.
 - Final applicable verification must be green.
 
 ### Verify low-level tests and mutation results
@@ -338,7 +405,7 @@ Follow [the testing strategy](../../TESTING_STRATEGY.md).
   agreed applicability rule, not a newly discovered skip requiring another decision.
 - Do not introduce tooling or setup tasks implicitly; ordinary plan/workflow
   approval is not an explicit setup request. Existing-tool failures remain findings.
-- Low-level writers own unit tests, justified slice tests and explicitly requested
+- Combined testing writers own unit tests, justified slice tests and explicitly requested
   PIT setup or scoped configuration of existing tooling.
 - Setup alone is not a passing mutation result.
 - Java mutation score must be strictly >80% per applicable class and overall.
@@ -372,6 +439,14 @@ Follow [the testing strategy](../../TESTING_STRATEGY.md).
 - Do not hide uncertainty by resetting history or launching duplicates.
 - Preserve prior evidence. Report uncertainty honestly.
 
+### Explicit human overrides
+
+Defaults for roles, ordering, gates, budgets and commits may be explicitly overridden.
+Record source/scope; material workflow changes need revised-definition approval before
+execution. Silence or permission prompts are not overrides. No override grants absent
+capabilities, supersedes platform restrictions, fabricates evidence, exposes secrets
+or implicitly authorizes unrelated destructive actions.
+
 ## Decision record
 
 Source: human workflow-design conversation.
@@ -382,7 +457,7 @@ This record explains rationale; it is not a second contract.
 |---|---|---|
 | D1 | Separate orchestration and technical review | Keep coordinator context bounded |
 | D2 | YAML-derived Mermaid and mandatory human approval | Review the procedure before execution |
-| D3 | Sequential now; represent dependencies for future parallelism | Limit coordination risk |
+| D3 | Sequential now; represent dependencies for future parallelism | Delivery remains sequential; explorer exception added by D24 |
 | D4 | Task-dependent vertical/component/hybrid decomposition | Avoid artificial rewrites and late integration surprises |
 | D5 | Shared preparation, bounded increment loops | Do not multiply the entire pipeline per slice |
 | D6 | Multiple component implementers where justified | Bound ownership without requiring parallel execution |
@@ -399,10 +474,15 @@ This record explains rationale; it is not a second contract.
 | D17 | Maintained tooling spec under docs/agent/workflow | Separate tooling from product contracts |
 | D18 | Full explained design and human/agent notes approved | Tooling portion subsequently superseded by D19 |
 | D19 | Remove bespoke tool, dependency, tests and setup | Human: too much code/cost for current needs; agents maintain files directly |
-| D20 | Self-contained agent mindset/rules; no workflow-doc loading | Human: docs specify the workflow, not runtime prompt dependencies |
+| D20 | Self-contained agent mindset/rules; no workflow-doc loading | Specialist packaging superseded by D24; maintained docs remain non-runtime |
 | D21 | Coverage/mutation checks only where relevant tooling exists per module, unless setup is explicitly requested | Missing tooling is out of scope, not a delivery blocker; applicable thresholds remain unchanged |
 | D22 | Roadmap-first plans with short increment cards and linked execution detail | Human-readable delivery sequence without losing traceability, gates or verification requirements |
 | D23 | Propose agent/harness/provider/model/thinking assignments before workflow approval; preserve actual settings and session locators per attempt | Human: make execution choices visible and support later workflow investigations without confusing requested settings with observed runtime metadata |
+| D24 | Portable skills with thin specialist wrappers; self-contained coordinator/explorer | Human-approved migration handoff; explicit native loads, manual use, no inline selector |
+| D25 | Per-slice design, combined testing pair, code pair, green checks, documentation pair and QA; final assembled QA | Slice and subflow gates; distributed compliance replaces mandatory separate audit |
+| D26 | Delivery-role journals and scoped commits; metadata in YAML, no hashes in journals | Preserve rounds/recovery, reuse role sessions within a slice; spec/planning exempt |
+| D27 | Project-wide safe explorer delegation, concurrent where useful | Read-only non-recursive exception, not parallel delivery authority |
+| D28 | Harness-neutral instructions/docs; shared skills under `.agents/skills/` | Human correction during migration; adapter configuration and verified runtime details stay separate |
 
 ## Verification status
 
@@ -415,15 +495,15 @@ This record explains rationale; it is not a second contract.
   Temporary drafts/review notes are under `/tmp/opencode/planner-readability-round-1/`
   and `/tmp/opencode/planner-readability-round-2/`; they are not durable delivery evidence.
 - Removed automation and its test counts are not current evidence.
-- Check prompts for self-contained responsibilities, permissions and report handoffs.
+- Check wrappers for explicit skill loads, preserved responsibilities, permissions and handoffs.
 - Check links and confirm removed-tool references are absent.
 - Execution-assignment and session-traceability guidance is present in the
-  orchestrator/auditor prompts and usage guide. Runtime setting selection,
+  coordinator/parent instructions and usage guide. Runtime setting selection,
   metadata capture, transcript retrieval and cross-harness execution remain unverified.
 
 Do not claim these have been verified without actually exercising them:
 
-- OpenCode profile loading.
+- Native profile and required skill loading.
 - Effective runtime permissions.
 - Mermaid visual rendering.
 - An assembled delegated workflow.

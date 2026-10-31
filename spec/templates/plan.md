@@ -26,7 +26,8 @@ may be the entire plan. Otherwise order verifiable increments by risk/dependency
 <Before the steps, explain vertical/component-first/hybrid decomposition and why
 it avoids unnecessary rework. Link workflow/context.md using workflow-context.md
 as its template. Keep task IDs, dependencies, verification and human gates explicit.
-Delegation is sequential initially; workflow/subflow approval precedes execution.>
+Delivery specialists are sequential; focused read-only explorers are the exception.
+Workflow, slice and subflow approval precede affected execution.>
 
 ### <Step ID — experiment or delivery increment>
 - [ ] Complete — <check only against reviewed/accepted completion evidence; link it>
@@ -65,6 +66,10 @@ map and expected evidence. Plan approval is not delegation approval. Agent workf
 execution requires compatibility preflight, YAML-derived Mermaid and explicit human
 workflow/subflow authorization. The orchestrator maintains YAML/Mermaid directly;
 do not duplicate runtime state in the plan.>
+<Default each slice to reviewed low-level design, combined applicable testing,
+reviewed implementation, green checks, reviewed documentation and QA; final
+assembled QA follows all slices. Link the shared workflow policy, not a copied
+procedure. Explicit level skills preserve unit/integration/E2E and manual UI scope.>
 
 ### Execution tracking
 <Once created, link workflow/workflow.yaml and workflow/workflow.mmd here. Do not
