@@ -82,6 +82,8 @@ Each change keeps a `workflow/` directory beside its plan:
 - Completed writing does not mean tests passed or a reviewer approved.
 - Expected-red tests are valid before implementation.
 - Final applicable verification must be green.
+- Coverage/mutation checks apply only where the relevant tooling already exists
+  per module. Otherwise they are out of scope unless setup is explicitly requested.
 - Contract testing remains visibly deferred initially.
 
 ## Maintenance and limitations

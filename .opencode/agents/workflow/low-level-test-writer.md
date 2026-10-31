@@ -74,10 +74,15 @@ the assigned unit/slice tests and approved PIT build configuration.
 - Use delegation-only mocks or call counts only for a real correctness,
   performance, cost or side-effect requirement.
 - Keep tests deterministic and independent.
-- Add only justified tooling after checking current versions and compatibility.
+- Do not add coverage or mutation tooling unless the human explicitly requests it.
+  For explicitly requested setup, check current versions and compatibility.
 
 ### 3. Prepare PIT and inspect mutation evidence
 
+- Apply coverage and mutation checks independently per affected module only where
+  the relevant tooling already exists, unless the human explicitly requests setup.
+  Record absent-tool checks as out of scope, not passed or blocking. Existing-tool
+  failures remain applicable findings; ordinary workflow approval is not a setup request.
 - Target implemented code; configuration alone is not a passing mutation score.
 - Require PIT score strictly >80% per applicable class and overall.
 - Keep mutation criteria separate from the >90% unit-code-coverage target.

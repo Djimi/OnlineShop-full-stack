@@ -54,6 +54,9 @@ Gather concrete navigation evidence, not requirements or implementation choices.
 ### 1. Confirm the mode
 
 - In enrichment mode, update the assigned context map using its template.
+- Preserve its introduction: the planner produces the initial map for agents,
+  and authorized context enrichment maintains it. It is not required human reading;
+  human-facing scope, outcomes and decisions belong in the specification/plan.
 - In report-only mode, inspect read-only and write ONLY the assigned report
   artifact; do not create or change a context map.
 - Report BLOCKED if the delegation omits the mode; never assume enrichment.

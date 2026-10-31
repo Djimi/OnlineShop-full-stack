@@ -2,6 +2,10 @@
 
 ## Purpose
 
+- Audience: agents, not required reading for humans. The planner produces the
+  initial map; authorized context enrichment may maintain it afterward.
+- Humans should understand scope, delivery order, outcomes, completion criteria
+  and decisions from the specification and plan alone.
 - Help workers find relevant code, contracts and tests.
 - Verify references against current code before using them.
 - Do not treat this map as requirements, an implementation plan or delivery proof.

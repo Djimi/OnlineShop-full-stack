@@ -45,6 +45,10 @@ the writer's confidence.
 
 ### 2. Challenge verification evidence
 
+- Apply coverage and mutation checks independently per affected module only where
+  the relevant tooling already exists, unless the human explicitly requests setup.
+  Record absent-tool checks as out of scope, not passed or blocking. Existing-tool
+  failures remain applicable findings; do not require unrequested tooling setup.
 - Inspect incremental test proof and regressions.
 - Do not substitute passing component tests for assembled-flow verification.
 - Inspect PIT results and intentional-survivor identity, rationale and evidence.

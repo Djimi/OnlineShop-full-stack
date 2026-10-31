@@ -46,6 +46,10 @@ implementation coupling or score manipulation.
 
 ### 2. Review mutation proof
 
+- Apply coverage and mutation checks independently per affected module only where
+  the relevant tooling already exists, unless the human explicitly requests setup.
+  Record absent-tool checks as out of scope, not passed or blocking. Existing-tool
+  failures remain applicable findings; do not require unrequested tooling setup.
 - Check PIT scope and compatibility.
 - Require mutation score strictly >80% per applicable class and overall.
 - Keep mutation criteria separate from the >90% unit-code-coverage target.

@@ -80,6 +80,38 @@ Internal writer/reviewer rounds run within their approved subflow scope.
 
 ## Planning and ownership
 
+### Human-readable planning handoff
+
+- Specifications and plans are human-facing: purpose/scope and high-level flows
+  come first, followed progressively by lower-level detail. A reader familiar with
+  the specification must understand the high-level plan without the agent context map.
+- Each increment has one completion checkbox, checked only with supporting
+  reviewed/accepted evidence, not plan approval. Detailed execution state remains
+  authoritative in workflow records; link evidence instead of duplicating step status.
+- The plan is a delivery roadmap, not a combined policy manual and test schedule.
+- Start with status/revision, short scope and a sequence of increments/human gates.
+  Show active blockers and consequential choices next, before task details.
+- Use short increment cards: outcome, bounded work, observable completion criteria,
+  dependencies and specific detail links. Keep stable task IDs and ownership scopes.
+- Keep material stop conditions and human gates visible; preserve full traceability,
+  prerequisites, test applicability and proof limits in cards or linked sections.
+- Link canonical acceptance criteria/contracts for detailed scenarios. Keep code
+  navigation and additional planned verification detail in the context map, clearly
+  distinguished from observed evidence. Do not create competing requirements.
+- Link shared policies once, keep history below active work, and link runtime records
+  rather than duplicating status/evidence. Avoid dense tables or extra files solely
+  to shorten the plan. Templates are content checklists, not mandatory field dumps.
+- Before approval, the roadmap, next human decision and increment completion criteria
+  must be understandable without reading implementation/test-schedule details.
+- Target roughly 60–100 words per increment card and 800 words of main narrative
+  for an ordinary multi-increment plan, allowing justified exceptions for consequential
+  conditions. Use short sentences and behavior-level language for a reader familiar
+  with the specification but not the implementation. Move technical matrices and
+  long traceability lists to specific supporting sections, not compressed jargon.
+- Summarize active risks by consequence and resolving increment; link their evidence.
+  Keep resolved issues/history out of active issues, state authority limits once,
+  and do not append shared workflow/replanning instructions to the plan.
+
 ### Choose increments
 
 - Support ordinary delivery, PoCs and mixed plans.
@@ -101,6 +133,9 @@ Internal writer/reviewer rounds run within their approved subflow scope.
 ### Preserve useful context
 
 - The planner owns the plan and initial context map.
+- The context map is for agents, not required human reading. Its introduction names
+  the planner as initial producer and authorized context enrichment as a later
+  maintainer. Keep human-facing scope, outcomes, criteria and decisions in specs/plans.
 - It does not execute, delegate or write runtime state.
 - The map records the known revision and relevant local changes.
 - Include instructions, contracts, flows, paths/symbols, coverage, gaps and unknowns.
@@ -252,7 +287,14 @@ Follow [the testing strategy](../../TESTING_STRATEGY.md).
 
 ### Verify low-level tests and mutation results
 
-- Low-level writers own unit tests, justified slice tests and applicable PIT setup.
+- Apply coverage and mutation checks independently per affected module only where
+  the relevant tooling already exists, unless the human explicitly requests setup.
+- Record absent-tool checks as out of scope, not passed or blocking. This is the
+  agreed applicability rule, not a newly discovered skip requiring another decision.
+- Do not introduce tooling or setup tasks implicitly; ordinary plan/workflow
+  approval is not an explicit setup request. Existing-tool failures remain findings.
+- Low-level writers own unit tests, justified slice tests and explicitly requested
+  PIT setup or scoped configuration of existing tooling.
 - Setup alone is not a passing mutation result.
 - Java mutation score must be strictly >80% per applicable class and overall.
 - Unit-code coverage has a separate >90% target.
@@ -313,9 +355,19 @@ This record explains rationale; it is not a second contract.
 | D18 | Full explained design and human/agent notes approved | Tooling portion subsequently superseded by D19 |
 | D19 | Remove bespoke tool, dependency, tests and setup | Human: too much code/cost for current needs; agents maintain files directly |
 | D20 | Self-contained agent mindset/rules; no workflow-doc loading | Human: docs specify the workflow, not runtime prompt dependencies |
+| D21 | Coverage/mutation checks only where relevant tooling exists per module, unless setup is explicitly requested | Missing tooling is out of scope, not a delivery blocker; applicable thresholds remain unchanged |
+| D22 | Roadmap-first plans with short increment cards and linked execution detail | Human-readable delivery sequence without losing traceability, gates or verification requirements |
 
 ## Verification status
 
+- Readability trial: two fresh general subagents read the planner profile and rewrote
+  the wishlist plan into temporary files outside the repository. Round 1 remained
+  dense; generic sentence/card budgets and plain-language rules were added. Round 2
+  passed a separate specification-reviewer assessment of readability and preserved
+  scope, with minor shorthand/identifier/handoff polish findings. This tests prompt
+  guidance, not native planner-profile loading, permissions or human usability.
+  Temporary drafts/review notes are under `/tmp/opencode/planner-readability-round-1/`
+  and `/tmp/opencode/planner-readability-round-2/`; they are not durable delivery evidence.
 - Removed automation and its test counts are not current evidence.
 - Check prompts for self-contained responsibilities, permissions and report handoffs.
 - Check links and confirm removed-tool references are absent.

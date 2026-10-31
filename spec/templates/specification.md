@@ -2,6 +2,10 @@
 
 Status: DRAFT (human approval pending).
 
+<Audience: humans. Use progressive reading: explain purpose, scope and overall
+behavior first, then requirements/flows, then linked technical contracts. The
+specification and plan must be understandable without the agent context map.>
+
 ## Summary
 <One or two sentences. Link proposal instead of repeating it.>
 

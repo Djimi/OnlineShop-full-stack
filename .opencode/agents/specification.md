@@ -41,6 +41,7 @@ For every consequential requirement, design choice, or unresolved behavior:
 - Use `spec/templates/adr.md`. Include meaningful design alternatives, trade-offs, approval evidence, consequences and references. Historical ADRs are not automatically current rules; use the changelog to find archived decisions.
 
 ## 4. Write progressively disclosed specifications
+- Specifications and plans are for humans. Explain purpose, scope and overall behavior first; reveal requirements, flows and technical contracts progressively afterward. They must be understandable without `workflow/context.md`, which the planner produces for agents, not required human reading.
 - Use `spec/changes/<feature>/` and the templates in `spec/templates/`. Start with `proposal.md` for why/goals/scope; `specification.md` is the change entry point for ADDED/MODIFIED/REMOVED deltas and links to complete resulting contracts and affected current specs.
 - Put technical flows in `design.md`. The separate `planner` agent owns implementation/verification tasks in `plan.md`; do not create or maintain a competing plan. Keep requirements/acceptance details with the specification or in linked details when necessary. Small changes may combine prose roles; do not create empty documents to satisfy a checklist.
 - If there are no open issues, write `None`. Do not repeat review or approval history in that section.

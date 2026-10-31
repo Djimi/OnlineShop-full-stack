@@ -81,6 +81,10 @@ the assigned task/component.
 
 ### 3. Check mutations and evidence
 
+- Apply coverage and mutation checks independently per affected module only where
+  the relevant tooling already exists, unless the human explicitly requests setup.
+  Record absent-tool checks as out of scope, not passed or blocking. Do not add
+  tooling implicitly; existing-tool failures remain applicable findings.
 - Run applicable mutation checks on implemented code.
 - Require mutation score strictly >80% per applicable class and overall.
 - Keep the >90% unit-code-coverage target separate from mutation score.

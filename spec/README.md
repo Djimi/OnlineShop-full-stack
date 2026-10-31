@@ -131,13 +131,22 @@ The serialized integration rule must also be honored by future automation.
 
 ## Agent delivery workflow
 
+Specifications and plans are human-facing. Use progressive reading: purpose,
+scope and high-level flows first, lower-level requirements and technical detail
+afterward. A reader with the specification must understand the plan's delivery
+order, outcomes, completion criteria and decisions without reading agent context.
+Each plan increment has one completion checkbox, checked only against supporting
+reviewed/accepted evidence; detailed execution state remains in workflow records.
+
 The [workflow specification](../docs/agent/workflow/specification.md) records agreed
 direction, rationale, open decisions and implementation status. Update it whenever
 the workflow or planner handoff changes. Agent prompts contain their own operating
 instructions; the document is a maintained specification, not a runtime dependency.
 The planner preserves discovery in `workflow/context.md` inside the owning change,
 using [the context template](templates/workflow-context.md). Context maps are
-navigation aids, not requirements or delivery evidence. Plans support vertical,
+for agents, not required human reading; identify that audience and the planner as
+the initial producer in their introduction. Authorized enrichment may maintain them.
+They are navigation aids, not requirements or delivery evidence. Plans support vertical,
 component-first or hybrid increments and ordinary delivery, PoCs or mixed work.
 Agent-led orchestration requires separate human workflow/subflow authorization;
 approved plans alone do not authorize delegation. See the

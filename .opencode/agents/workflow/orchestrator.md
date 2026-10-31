@@ -54,6 +54,10 @@ validator, runner or setup is required.
 
 - Preflight requirement/task links, dependencies, test applicability, verification
   and unresolved decisions.
+- Apply coverage and mutation checks independently per affected module only where
+  the relevant tooling already exists, unless the human explicitly requests setup.
+  Record absent-tool checks as out of scope, not passed or blocking; do not add
+  tooling tasks implicitly. Existing-tool failures remain applicable findings.
 - Treat missing approvals or requirements as HITL, not inferred permission.
 - Preserve the planner's context map.
 - Propose focused enrichment only when useful; do not investigate silently before
@@ -102,6 +106,8 @@ validator, runner or setup is required.
 - Supply stable task/subflow/step ID, round and component scope.
 - Supply specification/contracts/plan/context references and relevant intervening
   artifacts.
+- Supply module-specific coverage/mutation applicability and any explicit tooling
+  setup request; ordinary workflow approval does not authorize new tooling.
 - Assign an exact unique report path under the change's `workflow/artifacts/`.
 - Require a file report even when blocked: task/round, requirement links, changed
   paths, actual commands/results, evidence, findings and outcome.

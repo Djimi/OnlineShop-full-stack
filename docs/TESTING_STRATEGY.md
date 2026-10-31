@@ -110,6 +110,12 @@ verification requirements.
 
 ### Mutation-testing acceptance (tooling pending)
 
+For the agent delivery workflow, apply coverage and mutation checks independently
+per affected module only where the relevant tooling already exists. Otherwise
+record them as out of scope, not passed or blocking, unless the human explicitly
+requests tooling setup. Do not add tooling implicitly. Existing-tool failures are
+still applicable findings; ordinary plan/workflow approval is not a setup request.
+
 The agreed PIT target is a mutation score strictly greater than 80% per applicable
 class and overall. This is separate from the existing >90% unit-code-coverage
 target. Review live mutants and improve tests for meaningful gaps. Keep a maintained

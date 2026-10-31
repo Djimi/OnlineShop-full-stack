@@ -4,6 +4,11 @@ Status: DRAFT / BLOCKED / APPROVED. Approval is not completion or execution auth
 <Link the specification/design and their approval states; record explicit plan
 approval and its scope only when supplied. Omit irrelevant sections below.>
 
+<Audience: humans. Start with a short scope and delivery roadmap, then active
+issues and short increment cards; progressively link deeper detail. A reader of
+the specification must understand the high-level plan without the agent context map.
+Treat this template as a content checklist, not a mandatory field dump.>
+
 ## Risks and unknowns first
 <None, or stable risk IDs with uncertainty, existing evidence, consequence of being
 wrong, and dependent work. Distinguish intent questions from factual unknowns.>
@@ -24,7 +29,8 @@ as its template. Keep task IDs, dependencies, verification and human gates expli
 Delegation is sequential initially; workflow/subflow approval precedes execution.>
 
 ### <Step ID — experiment or delivery increment>
-- [ ] Objective: <linked requirement/contract or risk ID>
+- [ ] Complete — <check only against reviewed/accepted completion evidence; link it>
+- Objective: <linked requirement/contract or risk ID>
 - Dependencies and assumptions: <including any prerequisite approval/gate>
 - Bounded work: <what a separately authorized executor will do>
 - Component tasks: <stable IDs, scope, dependencies and ownership boundaries;

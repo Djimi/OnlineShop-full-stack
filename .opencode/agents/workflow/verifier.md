@@ -52,6 +52,10 @@ Never infer success from a plan, component tests or a summary.
 
 - Map the assigned flow to its approved test matrix.
 - Check prerequisites and criteria before running checks.
+- Apply coverage and mutation checks independently per affected module only where
+  the relevant tooling already exists, unless the human explicitly requests setup.
+  Record absent-tool checks as out of scope, not passed or blocking. Do not add
+  tooling implicitly; existing-tool failures remain applicable findings.
 - Do not treat passing component tests as whole-flow proof.
 
 ### 2. Run applicable checks
