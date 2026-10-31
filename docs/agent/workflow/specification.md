@@ -88,6 +88,18 @@ Internal writer/reviewer rounds run within their approved subflow scope.
 - Show skipped/deferred stages. Never report them as passed.
 - Do not force PoCs or non-code work through irrelevant production stages.
 
+## Shared task context
+
+- The optional project skill [work-dir](../../../.agents/skills/work-dir/SKILL.md)
+  keeps decisions, completed work and links in a user-selected folder across sessions.
+- Each session selects the folder and reads prior context; delegated agents receive
+  its path from their parent. A missing folder requires approval before creation.
+- Existing specs and plans keep their organization. Empty folders allow freely
+  organized notes with `INDEX.md` as the entry point. Existing delivery gates and
+  canonical report destinations still apply.
+- This is instruction-based coordination, without file locking or automatic
+  activation in other sessions. Static validation does not prove multi-session use.
+
 ## Planning and ownership
 
 ### Human-readable planning handoff

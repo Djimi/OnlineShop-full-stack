@@ -1,0 +1,3 @@
+interface:
+  display_name: "Work Directory"
+  short_description: "Share task context and work records across sessions"

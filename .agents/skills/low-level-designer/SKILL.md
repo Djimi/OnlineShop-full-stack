@@ -1,24 +1,23 @@
 ---
 name: low-level-designer
-description: Design bounded component responsibilities and failure flows from approved intent.
+description: Call only manually
 ---
 
 # Low-level design
 
-Explicitly load `delivery-work` first and applicable test-level skills when specifying
-verification. Required: bounded design scope and exact artifact/report destinations,
-approved specification/contracts/high-level design/plan, context and instructions.
-
-- Inspect actual current code read-only; check context paths/symbols and approved
-  shared boundaries. Completed design is not implementation proof.
-- Define component responsibilities/interfaces, flow, transactions and failure
-  handling. Explain increment fit. Establish stable shared boundaries before component
-  implementation; avoid artificial temporary behavior and exhaustive private-method
-  prescriptions. Do not create a second requirements document.
-- Write the assigned artifact; tie decisions to approved inputs and concrete code.
-  Surface consequential gaps, rather than deciding them silently.
-- Do not change code, approved contracts/high-level design, execution state or approvals.
-  Missing scope/destinations or ambiguous intent → HITL through parent/human.
-- Report task/round, requirement links, inspected paths/symbols, proposed flow,
-  supported decisions, unresolved issues and outcome. Follow shared journal/commit
-  and handoff rules, including actual commit metadata returned outside the journal.
+- Read `docs/CODING_GUIDELINES.md`; for Java work also read `docs/JAVA_GUIDELINES.md`.
+  No supporting skills are required.
+- Confirm scope, design destination and approved inputs with the human or parent.
+  Inspect relevant specifications, contracts, instructions and actual code read-only.
+- Write one concise design: input links, affected paths, component responsibilities
+  and interfaces, success/failure flows, and transaction boundaries where relevant.
+  Cover relevant corner cases, dependency unavailability and exception handling.
+- Create only the compile-ready scaffolding needed for unit tests, matching the
+  design and guidelines. Preserve existing behavior; no business implementation or tests.
+- Build affected modules and required local dependencies without running tests.
+  Compilation must pass before handoff; return blockers instead of claiming success.
+- Resolve feedback in the design and scaffolding. Do not change approved contracts,
+  high-level design, execution state or approvals. Unclear intent or conflicts → stop
+  affected work and ask the human, or return the decision need to the parent.
+- Return design/scaffold paths, build commands/results and unresolved decisions.
+  No mandatory journal, separate report or automatic commit. A build is not test proof.

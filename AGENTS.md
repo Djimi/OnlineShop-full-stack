@@ -36,34 +36,25 @@ Do not persist one-off preferences or uncertain conclusions.
 You **MUST** be watching about these, as self-improving is a core mechanism to avoid the same mistakes.
 
 
-## Style
+## Communication style
 
-- Prefer explaining with flows instead of separate files. That will make it easier to understand and maintain. If a flow is too complex, break it down into smaller flows.
-- Always start explaining on a higher level (concept) and go into details in the next paragraphs. Do not start with details and then explain the concept. That will make it harder to understand and maintain.
-- If you need to explain a complex concept, break it down into smaller parts and explain each part separately. Better to explain something in 4 iterations instead of dumping 150 lines of explanation, so I have to write separate list with questions until reading
-- Keep all documentation, agent instructions and descriptions as short and
-  structured as possible while remaining useful, readable and easy to review.
-  Use short headings and bullets; remove repetition, not essential meaning.
-- Simple sentenses with simple words, short lines
-- Give concrete examples - file, line, example flow, not just vague high level explanation
-- For flow instructions, use short labeled bullets: inputs/settings, condition,
-  action and outcome. Include a simple example covering the relevant settings
-  and decision; do not hide important details in prose or omit them from examples.
-  Example:
-  - **Expected:** retry limit `3`.
-  - **Observed:** three failed attempts.
-  - **Action:** stop retrying and report the failure.
-- Keep approval gates, exceptions and evidence limits explicit. Link supporting
-  detail instead of expanding the main flow; brevity must not make rules vague.
-- Explain for fast readers
-- In chat, use plain-text diagrams and arrows; Mermaid is not rendered there.
-- In documentation, use Mermaid for data-flow, architecture and workflow diagrams.
-  Keep generated diagrams derived from their canonical source rather than manually
-  maintaining a second version. This does not require a diagram in every document.
-- Keep chat updates and handoffs short. Put detailed findings/evidence in linked
-  artifacts; avoid repeating status, caveats or approval requests already settled.
-- Keep cognitive load low
+Apply to chat, documentation, skills and agent instructions.
 
+- Lead with the answer, outcome or main concept.
+- Use simple words and one idea per sentence.
+- Aim for ten words per sentence when practical.
+  Keep longer sentences when they improve clarity.
+- Keep each bullet focused on one point.
+- Explain complex topics in small, ordered parts.
+- Give an overview before details.
+- Use concrete examples when they clarify a rule.
+- Use diagrams when they clarify flows or relationships.
+- Use plain-text diagrams in chat; Mermaid in documentation.
+- Link detailed evidence instead of repeating it.
+- Keep approval gates, exceptions and evidence limits explicit.
+
+Before delivery, remove repetition and unnecessary detail.
+Split sentences or bullets containing unrelated ideas.
 
 ## Documentation Maintenance
 
@@ -75,6 +66,9 @@ portable procedures so moving agents does not require rewriting their instructio
 Keep affected documentation in sync with every change. Update the most specific
 source, then follow its references and update any affected guidance or links.
 
+- In agent and skill instructions, define reused parameters once.
+  Use named variables throughout, such as `WORK_DIR` for a folder.
+- Show input variables without repeating the agent or skill name.
 - Treat each microservice as an independent module. Keep service-specific rules
   in that service's documentation and `AGENTS.md`; describe other services only
   through architectural boundaries and contracts.
