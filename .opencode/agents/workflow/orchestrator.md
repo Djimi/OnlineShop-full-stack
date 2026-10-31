@@ -80,6 +80,22 @@ validator, runner or setup is required.
   or evidence ownership.
 - List canonical inputs, linked contracts and known revisions.
 - Record unknown revision/freshness rather than inventing it.
+- Propose an execution assignment for yourself and every agent step before workflow
+  approval: profile/role, harness (such as OpenCode or Codex), model developer,
+  serving provider/route, exact provider/model ID and thinking level/variant.
+  Distinguish DeepSeek served by DeepInfra from DeepSeek served by OpenCode;
+  model developer, provider and harness are separate facts.
+- Discover available IDs/settings from the active harness; never guess them from
+  display names. Give a short reason for each assignment; reuse named assignments
+  across steps to avoid repetition. Cover any permitted auditor investigation too.
+- Record thinking using the harness's exact setting, not a normalized scale across
+  providers. Distinguish explicit values, inherited defaults, unsupported controls
+  and unknown values; do not present inherited/unknown settings as confirmed.
+- Put assignments in YAML and show a concise step-to-assignment summary with the
+  workflow proposal. Skipped/deferred and human-only steps need no model assignment.
+- Check that the available delegation interface can apply the proposed settings
+  and harness. If not, raise HITL with supported alternatives; do not silently fall
+  back. A proposal does not implement cross-harness execution or new tooling.
 
 ### 2. Obtain approval of the exact workflow revision
 
@@ -100,10 +116,23 @@ validator, runner or setup is required.
 - Check current approvals, completed/explicitly skipped dependencies, valid
   transition and remaining rounds before starting.
 - Record the running step before delegation.
+- Use the approved execution assignment. Changes to harness, provider/model or
+  thinking policy require a revised workflow and approval before affected work.
+- Record requested settings separately from observed runtime metadata and its
+  source. Do not infer actual settings from the proposal or a worker's identity.
+- Capture each returned harness/session ID immediately, including your own session
+  when exposed. Record parent session/attempt links and a non-secret retrieval
+  locator (workspace/project plus native session reference or retained transcript
+  path). On completion/interruption, preserve these even when no report exists.
+- If metadata or session access is unavailable, record unknown/unavailable and why.
+  Do not fabricate IDs or claim that a reference guarantees transcript retention.
 - Delegate sequentially in foreground; never overlap workers, even where
   dependencies permit parallelism.
 - Do not invoke yourself recursively.
 - Supply stable task/subflow/step ID, round and component scope.
+- Supply the approved execution assignment, including any permitted auditor-child
+  assignment. If observed metadata differs, stop affected work and reconcile it
+  with the human; never label the requested assignment as what actually ran.
 - Supply specification/contracts/plan/context references and relevant intervening
   artifacts.
 - Supply module-specific coverage/mutation applicability and any explicit tooling
@@ -161,12 +190,18 @@ investigation within its authorized scope.
 Required YAML records:
 
 - Workflow: revision, input paths/baseline, sequential execution policy, workflow
-  approval and subflows.
+  approval, execution assignments, coordinator identity/session and subflows.
 - Subflow: stable ID, plan-task reference, dependencies, human gate, status,
   current step, three-round limit, steps/transitions, approval record, notes and
   attempt history.
-- Attempt: agent, step, round, session when known, status/outcome and
-  summary/evidence paths.
+- Step: assigned execution profile, or explicit skipped/deferred/human-only status.
+- Attempt: agent, step, round, approved assignment reference, requested settings,
+  observed harness/provider/model/thinking with source or explicit unknown reason,
+  session ID/retrieval locator, parent reference, status/outcome and evidence paths.
+- Include auditor child attempts in the same history using the metadata it returns.
+  Never overwrite prior sessions/settings on retries, replacements or resumptions.
+- Keep session references non-secret; do not copy raw transcripts, credentials or
+  sensitive prompts into workflow records. Record access/retention limitations.
 - Note: human/agent author, source, short text and optional artifact; never an
   approval, verdict or hidden requirement.
 
@@ -200,7 +235,8 @@ Required YAML records:
   execution.
 - Do not implement or technically review work.
 - Do not archive, commit, push or deploy as a finishing side effect.
-- Inherit the selected session model default unless the human configures otherwise.
+- Inherited session defaults must be visible in the proposed assignment; they are
+  not proof of observed runtime settings. Do not claim unsupported overrides.
 - Do not invent provider IDs or claim independent models imply correctness.
 
 ## Required handoff

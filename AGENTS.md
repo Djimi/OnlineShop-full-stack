@@ -41,10 +41,20 @@ You **MUST** be watching about these, as self-improving is a core mechanism to a
 - Prefer explaining with flows instead of separate files. That will make it easier to understand and maintain. If a flow is too complex, break it down into smaller flows.
 - Always start explaining on a higher level (concept) and go into details in the next paragraphs. Do not start with details and then explain the concept. That will make it harder to understand and maintain.
 - If you need to explain a complex concept, break it down into smaller parts and explain each part separately. Better to explain something in 4 iterations instead of dumping 150 lines of explanation, so I have to write separate list with questions until reading
-- Concise and on the point
-- Avoid unnecessary details
+- Keep all documentation, agent instructions and descriptions as short and
+  structured as possible while remaining useful, readable and easy to review.
+  Use short headings and bullets; remove repetition, not essential meaning.
 - Simple sentenses with simple words, short lines
 - Give concrete examples - file, line, example flow, not just vague high level explanation
+- For flow instructions, use short labeled bullets: inputs/settings, condition,
+  action and outcome. Include a simple example covering the relevant settings
+  and decision; do not hide important details in prose or omit them from examples.
+  Example:
+  - **Expected:** retry limit `3`.
+  - **Observed:** three failed attempts.
+  - **Action:** stop retrying and report the failure.
+- Keep approval gates, exceptions and evidence limits explicit. Link supporting
+  detail instead of expanding the main flow; brevity must not make rules vague.
 - Explain for fast readers
 - In chat, use plain-text diagrams and arrows; Mermaid is not rendered there.
 - In documentation, use Mermaid for data-flow, architecture and workflow diagrams.
@@ -57,18 +67,20 @@ You **MUST** be watching about these, as self-improving is a core mechanism to a
 
 ## Documentation Maintenance
 
-**When making ANY changes to the project, treat each microservice as a separate module.
-On each change you MUST update the files related to the respective microservice, so they are ABSOLUTELY independent and only know about each other on an architectural level.**
+Keep affected documentation in sync with every change. Update the most specific
+source, then follow its references and update any affected guidance or links.
 
-1. This file (`AGENTS.md`) if the change affects project-wide documentation
-1. All referenced documentation files affected by the change (see sections below)
-1. All files referenced by those files (recursive update through the entire reference chain)
-1. All service-level `AGENTS.md` files in each microservice directory (e.g., `Auth/AGENTS.md`, `Items/AGENTS.md`, etc.)
-1. Always update the most specific file! For instance, if something is related to service X only, add it there, not in the main AGENTS.md that is always read!
-1. Be super sceptical and think super carefully before updating documentation - it MUST be on the precise place and not too broad or too overfitted
-
-
-**Documentation must always stay in sync. Propagate updates through the entire documentation tree.**
+- Treat each microservice as an independent module. Keep service-specific rules
+  in that service's documentation and `AGENTS.md`; describe other services only
+  through architectural boundaries and contracts.
+- Update root `AGENTS.md` only for project-wide rules. Do not copy service rules
+  or feature announcements into it.
+- Check the affected reference chain in both directions. Update stale content,
+  not every linked file or every service's `AGENTS.md` by default.
+- Link canonical definitions instead of repeating them. Keep explanations
+  concept-first, flow-based and concise, following the Style section above.
+- Document verified behavior as current. Keep proposed work and evidence limits
+  explicit; preserve immutable archives.
 
 ---
 

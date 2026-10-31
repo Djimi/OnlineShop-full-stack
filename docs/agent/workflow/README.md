@@ -23,7 +23,8 @@ These documents specify the workflow for maintainers.
    - `spec/changes/<feature>/workflow/context.md`
 3. Approve the plan. This does not authorize execution.
 4. Select `workflow/orchestrator` and provide the approved input paths.
-5. Review its YAML and derived Mermaid diagram. Approve the workflow revision.
+5. Review its YAML, derived Mermaid and proposed agent assignments (harness,
+   provider/model and thinking level per step). Approve the workflow revision.
 6. Authorize each new subflow separately.
 
 Writer/reviewer rounds run within the approved subflow.
@@ -43,7 +44,13 @@ flowchart LR
 
 - Profiles live under `.opencode/agents/workflow/`.
 - Agent IDs use the `workflow/` prefix.
-- Profiles inherit the selected session model. No provider/model IDs are pinned.
+- Profiles do not pin provider/model IDs. The orchestrator proposes explicit or
+  visibly inherited assignments before approval and checks runtime support.
+- Keep model developer, serving provider and harness separate. For example,
+  DeepSeek through DeepInfra is not the same route as DeepSeek through OpenCode;
+  neither route alone identifies the harness (OpenCode, Codex, etc.).
+- Thinking levels use each harness/provider's native setting. Unsupported or
+  unknown settings are explicit, not guessed equivalents.
 
 | Responsibility | Profile IDs |
 |---|---|
@@ -79,6 +86,11 @@ Each change keeps a `workflow/` directory beside its plan:
 
 - The plan links to YAML and Mermaid. No extra index is needed.
 - YAML links to feature inputs and each attempt's outputs.
+- YAML holds planned assignments and separate observed settings/session references,
+  including the coordinator and auditor child investigations. Each session has a
+  non-secret retrieval locator or an explicit availability/access limitation.
+- Preserve every attempt for investigations; a session ID alone does not guarantee
+  access or retention. Do not copy raw transcripts or secrets into workflow records.
 - Completed writing does not mean tests passed or a reviewer approved.
 - Expected-red tests are valid before implementation.
 - Final applicable verification must be green.
@@ -94,6 +106,8 @@ Each change keeps a `workflow/` directory beside its plan:
 - Use one orchestrator per execution.
 - Treat diagrams as snapshots, not live monitoring.
 - Approval records come from the orchestrator. They are not independently authenticated.
+- Assignment/session recording is prompt guidance, not a cross-harness launcher or
+  transcript archive. Unsupported selections require a human decision, not fallback.
 - Finishing a workflow does not authorize commits, deployment, archival or cloud actions.
 
 **Not yet verified:** an actual OpenCode end-to-end delegation run.

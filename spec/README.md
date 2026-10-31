@@ -152,5 +152,8 @@ Agent-led orchestration requires separate human workflow/subflow authorization;
 approved plans alone do not authorize delegation. See the
 [usage guide](../docs/agent/workflow/README.md) for profiles and entry points. This is not
 an autonomous runner or tamper-proof enforcement of agent behavior.
+Workflow proposals show agent, harness, provider/model and thinking assignments;
+execution records preserve observed settings and session retrieval references
+separately from those plans.
 The maintained tooling contract lives outside product `spec/`; execution artifacts
 for each feature stay under that feature's `workflow/` directory.

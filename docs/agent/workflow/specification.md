@@ -168,8 +168,39 @@ spec/changes/<feature>/
 
 - Revision, input paths and known baseline.
 - Sequential execution policy.
+- Planned execution assignments for the coordinator and each agent step.
+- Coordinator runtime identity and session/retrieval reference, when exposed.
 - Explicit approval and available source reference.
 - Final human acceptance, separate from reviews and test success.
+
+### Propose execution assignments
+
+Before approval, show who will do each step and how it will run. Store assignments
+in YAML and include a concise step-to-assignment summary in the workflow proposal.
+Reuse named assignments rather than repeating identical settings.
+
+Each assignment identifies:
+
+- Agent profile/role and a short selection reason.
+- Harness, such as OpenCode or Codex.
+- Model developer, serving provider/route and exact provider/model ID.
+- Native thinking level/variant, including whether explicit or inherited.
+
+These are separate dimensions: DeepSeek served by DeepInfra differs from DeepSeek
+served by OpenCode. OpenCode as a provider route does not identify the harness.
+Do not translate thinking labels into a supposedly equivalent cross-provider scale.
+Record unsupported controls and unknown defaults explicitly.
+
+Discover valid IDs and available settings through the active harness. Profiles do
+not pin models; inheritance remains possible but must be visible in the proposal.
+Cover permitted auditor investigations too. Human-only/skipped/deferred steps do
+not need model assignments. No worker may silently choose a different assignment.
+
+Check whether the delegation interface can apply the proposed harness/settings.
+Unsupported selections → HITL with supported alternatives, not silent fallback.
+Changes to approved harness, provider/model or thinking policy require a new
+workflow revision and approval before affected work. This is not a cross-harness
+launcher or authority to install tooling.
 
 ### Subflow record
 
@@ -177,13 +208,26 @@ spec/changes/<feature>/
 - Dependencies and human gate.
 - Three-round limit and steps/transitions.
 - Status, current step and approval record.
+- Each agent step references its planned execution assignment.
 
 ### Attempt record
 
 - Agent, step and round.
-- Session reference, when known.
+- Approved assignment reference and requested settings, separate from observed
+  harness, provider/model and thinking metadata with its source.
+- Harness/session ID and parent session/attempt links, including auditor children.
+- Non-secret retrieval locator: workspace/project plus native session reference or
+  retained transcript path. Record unknown/unavailable values with reasons and
+  access/retention limits. Never infer observed settings from planned assignments.
 - Status/outcome and output links.
 - Earlier reports and rejected rounds. Do not overwrite history.
+
+Capture returned session references immediately and preserve them on completion,
+interruption, replacement and resumption, even if no report was produced. The
+auditor returns child metadata to the orchestrator; it does not edit workflow state.
+Record the coordinator's session too when exposed. A locator supports investigation
+but does not guarantee transcript access or retention. Do not copy raw transcripts,
+credentials or sensitive prompts into workflow records.
 
 ### Status, notes and diagram
 
@@ -226,6 +270,7 @@ Every delegation includes:
 - Scope and task/subflow/step/round.
 - Feature inputs and relevant context.
 - Prior findings.
+- Approved execution assignment and any required child-investigation assignment.
 - Exact unique report path under `workflow/artifacts/`.
 
 Missing scope or report path → block. Do not invent a task.
@@ -357,6 +402,7 @@ This record explains rationale; it is not a second contract.
 | D20 | Self-contained agent mindset/rules; no workflow-doc loading | Human: docs specify the workflow, not runtime prompt dependencies |
 | D21 | Coverage/mutation checks only where relevant tooling exists per module, unless setup is explicitly requested | Missing tooling is out of scope, not a delivery blocker; applicable thresholds remain unchanged |
 | D22 | Roadmap-first plans with short increment cards and linked execution detail | Human-readable delivery sequence without losing traceability, gates or verification requirements |
+| D23 | Propose agent/harness/provider/model/thinking assignments before workflow approval; preserve actual settings and session locators per attempt | Human: make execution choices visible and support later workflow investigations without confusing requested settings with observed runtime metadata |
 
 ## Verification status
 
@@ -371,6 +417,9 @@ This record explains rationale; it is not a second contract.
 - Removed automation and its test counts are not current evidence.
 - Check prompts for self-contained responsibilities, permissions and report handoffs.
 - Check links and confirm removed-tool references are absent.
+- Execution-assignment and session-traceability guidance is present in the
+  orchestrator/auditor prompts and usage guide. Runtime setting selection,
+  metadata capture, transcript retrieval and cross-harness execution remain unverified.
 
 Do not claim these have been verified without actually exercising them:
 
