@@ -36,7 +36,7 @@ Do not persist one-off preferences or uncertain conclusions.
 You **MUST** be watching about these, as self-improving is a core mechanism to avoid the same mistakes.
 
 
-## Style for answering to human
+## Style
 
 - Prefer explaining with flows instead of separate files. That will make it easier to understand and maintain. If a flow is too complex, break it down into smaller flows.
 - Always start explaining on a higher level (concept) and go into details in the next paragraphs. Do not start with details and then explain the concept. That will make it harder to understand and maintain.
@@ -46,7 +46,6 @@ You **MUST** be watching about these, as self-improving is a core mechanism to a
 - Simple sentenses with simple words, short lines
 - Give concrete examples - file, line, example flow, not just vague high level explanation
 - Explain for fast readers
-- Text diagrams and arrows
 - In chat, use plain-text diagrams and arrows; Mermaid is not rendered there.
 - In documentation, use Mermaid for data-flow, architecture and workflow diagrams.
   Keep generated diagrams derived from their canonical source rather than manually
