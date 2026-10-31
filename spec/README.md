@@ -34,9 +34,17 @@ Use the files a change needs; combine small prose sections rather than repeat
 them. Link instead of duplicating. Keep canonical contract artifacts separate.
 
 ## Workflow
-```text
-Investigate → Propose → Specify → Design → Plan → Human approval
-  → Implement + verify → Finalize current specs → Archive + changelog
+```mermaid
+flowchart LR
+  investigate[Investigate] --> propose[Propose]
+  propose --> specify[Specify]
+  specify --> design[Design]
+  design --> specApproval[Human spec approval]
+  specApproval --> plan[Risk-first plan]
+  plan --> planApproval[Human plan approval]
+  planApproval --> delivery[Implement and verify]
+  delivery --> finalize[Finalize current specs]
+  finalize --> archive[Archive and changelog]
 ```
 
 1. **Investigate:** read relevant current specs, architecture, code and existing
@@ -50,20 +58,34 @@ Investigate → Propose → Specify → Design → Plan → Human approval
 4. **Design:** explain technical flows. Discuss consequential ordering,
    parallelism, retries, timeouts and partial failures before committing to them.
    Add ADRs only for significant architecture, not feedback on unapproved drafts.
-5. **Plan:** list implementation and verification tasks with completion evidence.
-   Do not imply that an unchecked plan or approved design has been delivered.
-6. **Approve:** obtain explicit human approval before implementation or changes
-   to approved contracts. No answer means stop; no repeated editorial approvals.
+5. **Approve specification:** obtain explicit human approval of requirements and
+   design. The specification agent hands these to the separate planner; it does
+   not own the delivery plan. Approval is not proof of delivery.
+6. **Plan and approve:** the planner owns `plan.md`. Show consequential risks and
+   unknowns first; propose experiments and decision gates for human choice. Plan
+   small increments with verification methods, expected evidence and stop/continue
+   conditions. A feasibility PoC and gate may be the entire plan; plan the full
+   sequence when confidence supports it. Obtain explicit human plan approval.
+   No answer means stop; do not repeatedly seek editorial approvals.
 7. **Implement and verify:** follow approved contracts. Report deviations and get
-   approval rather than silently changing the design.
+   approval rather than silently changing the design. Respect the agreed gates.
+   A PoC proves only its tested assumption. If evidence invalidates the approach,
+   stop dependent work, return necessary spec/design decisions for human approval,
+   and replan. Remove invalid future steps from the active plan, preserve completed
+   evidence, and obtain approval of materially revised plans before resuming.
 8. **Finalize:** update affected current domain/architecture specs to match the
    verified result; preserve explicit gaps elsewhere. Never promote an unbuilt
    feature as current behavior.
 9. **Archive and changelog:** complete the serialized procedure below together.
 
-The specification agent stops at an approved handoff; implementation belongs to
-an implementation task/agent. Documentation-only restructuring is not delivery
-of the features described in those documents.
+The [specification agent](../.opencode/agents/specification.md) owns requirements
+and design; the [planner](../.opencode/agents/planner.md) owns the plan. Both stop
+at their handoffs. The planner does not implement or run experiments or checks;
+execution belongs to the human or a separately authorized implementation task/agent.
+An approved PoC-only plan does not authorize later implementation. A scoped
+experiment against a defined but provisional spec needs explicit human approval;
+production delivery requires approved requirements, design and plan. Documentation-only
+restructuring is not delivery of the features described in those documents.
 
 ## Responsibilities
 | Document | Content |
@@ -106,3 +128,20 @@ Example: `0001_2026-05-25_0042_add-wishlist` (illustrative, not an assigned ID).
 
 No archive automation or distributed lock is implemented by this documentation.
 The serialized integration rule must also be honored by future automation.
+
+## Agent delivery workflow
+
+The [workflow specification](../docs/agent/workflow/specification.md) records agreed
+direction, rationale, open decisions and implementation status. Update it whenever
+the workflow or planner handoff changes. Agent prompts contain their own operating
+instructions; the document is a maintained specification, not a runtime dependency.
+The planner preserves discovery in `workflow/context.md` inside the owning change,
+using [the context template](templates/workflow-context.md). Context maps are
+navigation aids, not requirements or delivery evidence. Plans support vertical,
+component-first or hybrid increments and ordinary delivery, PoCs or mixed work.
+Agent-led orchestration requires separate human workflow/subflow authorization;
+approved plans alone do not authorize delegation. See the
+[usage guide](../docs/agent/workflow/README.md) for profiles and entry points. This is not
+an autonomous runner or tamper-proof enforcement of agent behavior.
+The maintained tooling contract lives outside product `spec/`; execution artifacts
+for each feature stay under that feature's `workflow/` directory.

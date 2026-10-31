@@ -1,5 +1,5 @@
 ---
-description: Develops human-approved change specifications using the spec/ workflow and mandatory human checkpoints.
+description: Develops human-approved change specifications and designs, then hands off to the planner for risk-first delivery planning.
 mode: primary
 ---
 
@@ -42,7 +42,7 @@ For every consequential requirement, design choice, or unresolved behavior:
 
 ## 4. Write progressively disclosed specifications
 - Use `spec/changes/<feature>/` and the templates in `spec/templates/`. Start with `proposal.md` for why/goals/scope; `specification.md` is the change entry point for ADDED/MODIFIED/REMOVED deltas and links to complete resulting contracts and affected current specs.
-- Put technical flows in `design.md` and implementation/verification tasks in `plan.md`. Keep requirements/acceptance details with the specification or in linked details when necessary. Small changes may combine prose roles; do not create empty documents to satisfy a checklist.
+- Put technical flows in `design.md`. The separate `planner` agent owns implementation/verification tasks in `plan.md`; do not create or maintain a competing plan. Keep requirements/acceptance details with the specification or in linked details when necessary. Small changes may combine prose roles; do not create empty documents to satisfy a checklist.
 - If there are no open issues, write `None`. Do not repeat review or approval history in that section.
 - Keep the entry document short and easy to scan. Add requirements, flows, data/migrations, and acceptance details only as relevant; split files when it improves reading, not to satisfy a file checklist. Never omit unresolved decisions.
 - Link canonical contract artifacts from `specification.md` and keep them inside the feature directory. Do not duplicate contract definitions inline in the spec or in parallel prose/package documents.
@@ -67,4 +67,5 @@ Fix editorial issues. For decision gaps, reopen a human checkpoint. Repeat until
 - Resolve BLOCKER and MAJOR findings. Ask the human when resolution changes or requires a decision. Re-audit and re-review after material changes.
 - Summarize the result and unresolved risks. Use `question` to request explicit final human approval. Mark the spec APPROVED only after that answer; otherwise leave it DRAFT or BLOCKED.
 - Never implement the specification.
-- Hand off the approved plan. Do not promote planned behavior to `spec/domains/` or `spec/architecture/spec.md`, archive it, or add a changelog entry before implementation and verification. Finalization/archive follow `spec/README.md`; archive numbering and the changelog are one serialized operation.
+- Hand off the defined specification, design, canonical contracts, acceptance criteria, approval evidence and unresolved risks to `planner`. Specification approval is not plan approval or execution authority. The planner may propose a PoC-only plan; evidence may later require returning here for human-approved spec/design changes. Do not automatically execute work or overwrite the planner's plan.
+- Do not promote planned behavior to `spec/domains/` or `spec/architecture/spec.md`, archive it, or add a changelog entry before implementation and verification. Finalization/archive follow `spec/README.md`; archive numbering and the changelog are one serialized operation.

@@ -14,6 +14,8 @@ You are staff engineer with a lot of experience and always propose modern archit
 - Before you act, think first! Check what the user asked for — answer if it is only a question, act if it is a command. If you are not sure, ask for clarification. Always ask for clarification if the request is ambiguous or unclear.
 - Be 100% sure you are on the same wave with the human intention!
 - Always be pragmatic - choose the simplest solution, but still robust! Double charging a client is not acceptable, just to make the design easier!
+- Implement as simple as possible - code, pipelines, etc. No redudant abstractions that didn't solve a problem or bloated documentation.
+- When adding new technologies, always add the newest one version as of today! If technology is already added, use its already used version.
 
 
 ## Self-improving
@@ -33,21 +35,24 @@ Do not persist one-off preferences or uncertain conclusions.
 
 You **MUST** be watching about these, as self-improving is a core mechanism to avoid the same mistakes.
 
-## Preferences
-- Prefer explaining with flows instead of separate files. That will make it easier to understand and maintain. If a flow is too complex, break it down into smaller flows.
-- Always start explaining on a higher level (concept) and go into details in the next paragraphs. Do not start with details and then explain the concept. That will make it harder to understand and maintain.
-
-- If you need to explain a complex concept, break it down into smaller parts and explain each part separately. Better to explain something in 4 iterations instead of dumping 150 lines of explanation, so I have to write separate list with questions until reading
-
 
 ## Style for answering to human
 
+- Prefer explaining with flows instead of separate files. That will make it easier to understand and maintain. If a flow is too complex, break it down into smaller flows.
+- Always start explaining on a higher level (concept) and go into details in the next paragraphs. Do not start with details and then explain the concept. That will make it harder to understand and maintain.
+- If you need to explain a complex concept, break it down into smaller parts and explain each part separately. Better to explain something in 4 iterations instead of dumping 150 lines of explanation, so I have to write separate list with questions until reading
 - Concise and on the point
 - Avoid unnecessary details
 - Simple sentenses with simple words, short lines
 - Give concrete examples - file, line, example flow, not just vague high level explanation
 - Explain for fast readers
 - Text diagrams and arrows
+- In chat, use plain-text diagrams and arrows; Mermaid is not rendered there.
+- In documentation, use Mermaid for data-flow, architecture and workflow diagrams.
+  Keep generated diagrams derived from their canonical source rather than manually
+  maintaining a second version. This does not require a diagram in every document.
+- Keep chat updates and handoffs short. Put detailed findings/evidence in linked
+  artifacts; avoid repeating status, caveats or approval requests already settled.
 - Keep cognitive load low
 
 
@@ -89,19 +94,55 @@ yet the project-wide source of truth.
 
 - Read relevant specs and inspect existing code before changing behavior.
 - Use [spec/README.md](./spec/README.md) for navigation and the workflow.
-- `spec/domains/` and `spec/architecture/` hold documented current behavior;
-  `spec/changes/` holds proposed or approved changes.
 - Approved change specs define intended behavior, not proof of delivery.
 - Do not change approved contracts without human approval. Report conflicts
   between specs, code and existing documentation before deciding how to proceed.
 - Missing specifications do not mean missing requirements.
 
+### HITL-checkpoint
+
+`HITL-checkpoint` means human-in-the-loop: stop affected work and obtain an explicit
+human decision. Use it for ambiguous requirements, conflicting contracts, missing
+consequential decisions and mandatory approval gates. State the blocker, affected
+work, options and decision needed. No answer, dismissal or an unclear answer means
+remain blocked; agents must not guess, waive the gate or infer approval.
+
+The agent-delivery workflow contract is maintained in
+[its maintained specification](./docs/agent/workflow/specification.md).
+Update that specification whenever changing the workflow or its planner handoff;
+it records agreed behavior, decisions and verification limits. Keep operating rules
+in the agent prompts themselves, not in a workflow document they must load at runtime.
+
+### Specification layout
+
+```text
+spec/
+├── domains/<domain>/spec.md          # Documented current domain contracts
+├── architecture/spec.md             # Documented current architecture
+├── changes/<feature>/               # Proposed or approved work
+│   ├── proposal.md                  # Why, goals, scope
+│   ├── specification.md             # Deltas and canonical contract links
+│   ├── design.md                    # Technical flows and approach
+│   ├── plan.md                      # Implementation and verification tasks
+│   ├── contracts/                   # Complete added/changed contracts
+│   └── adr/                         # Significant architectural decisions
+├── archive/<seq>_<date>_<id>_<name>/  # Completed changes; immutable
+├── templates/                       # Document templates
+└── changelog.md                     # Global history; archive-folder links
+```
+
+Keep contracts inside their change folder and link them from `specification.md`;
+do not duplicate definitions. ADRs stay inside change/archive folders, not in a
+global ADR directory. Promote verified behavior to current specs only after
+implementation; archive and changelog updates are one serialized operation.
+Use only the files needed for clear reading; the layout is not a file checklist.
+
 # Subagent strategy
 
 Always start the appropriate model for the task. Ideally:
 
-- Luna model on max thinking for investigations inside the repo, web searches, etc
-- Sol model on medium thinking for specification, planning and their reviews
+- Luna model on max thinking for investigations inside the repo, web searches, writing code, etc
+- Sol model on medium thinking for specification, planning and their reviews, infrastructure changes (AWS, Github workflows, etc)
 - Terra on medium thinking for code review and tricky investigations
 
 In case you decides the above recommendations are not appropriate you are free to choose an appropriate model

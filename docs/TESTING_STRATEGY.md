@@ -14,7 +14,20 @@
 
 1. `./mvnw clean verify` from the affected service directory (e.g., `Items/`, `Auth/`). This runs Surefire unit tests and Failsafe integration tests.
 2. If E2E tests apply to the change, also run `./mvnw clean test` from `e2e-tests/`
-3. Only commit if ALL tests pass — never commit failing tests or skip testing
+3. Commit only when all required tests pass, except explicit test-first commits
+   covered by the expected-red policy below. Never skip testing to hide failures.
+
+### Expected-red test-first commits
+
+The human-approved agent-workflow policy allows explicit test-first commits with
+observed expected behavioral failures for an unimplemented requirement. Record the
+test command, affected tests, actual expected failure and linked requirement in the
+workflow evidence; identify the commit as intentionally red. Compilation failures,
+broken infrastructure and unexplained failures do not qualify. Do not weaken tests
+or add fake behavior merely to make this stage green. As each corresponding feature
+part is implemented, its tests must become green; final delivery requires all
+applicable required tests to pass. Run the prescribed checks and distinguish these
+expected failures from regressions.
 
 For changes to the worktree-creation command, run its focused black-box suite
 from the repository root:
@@ -66,9 +79,45 @@ Aggregate frontend content checksums must be path-independent: hash
 newline-terminated per-file SHA-256 hex values sorted by canonical relative
 path, never tool output containing environment-specific path prefixes.
 
-**Test output must show clean (zero failures).** Warnings from libraries (Mockito self-attach, Jansi, etc.) are expected and can be ignored.
+**Final verification must show clean (zero failures).** Before implementation,
+explicit expected-red test-first work follows the policy above. Warnings from
+libraries (Mockito self-attach, Jansi, etc.) are expected and can be ignored.
 
 ## Testing Philosophy
+
+- Test observable behavior, not implementation details.
+- Inspect existing coverage before adding tests. Cover missing behavior, edge cases
+  and regressions rather than duplicating checks across layers.
+- Prefer the fastest test level that reliably detects the failure. Use unit tests
+  for complex business logic/calculations and integration tests for interactions,
+  persistence, transactions and HTTP contracts. Add slice tests only when they
+  improve coverage, feedback speed or diagnosis.
+- Do not mock internal collaborators solely to verify delegation. Verify calls or
+  invocation counts only when they protect correctness, performance, cost or
+  side-effect requirements. Prefer observable effects and real SQL/HTTP metrics.
+- Prefer meaningful limits over exact counts unless exactness is required.
+- Keep tests independent, deterministic and focused.
+
+The [agent workflow specification](agent/workflow/specification.md)
+defines intended test-agent responsibilities. Contract testing is explicitly
+deferred; PIT tooling is not yet installed by this workflow change. High-level
+feature tests are prepared against real protocols and observed failing for the
+expected missing behavior, then become green as each corresponding part is
+implemented. They must not assert against specific internal production classes.
+Compilation/infrastructure failures do not establish that expected red state.
+Explicit expected-red commits follow the policy above; this does not waive other
+verification requirements.
+
+### Mutation-testing acceptance (tooling pending)
+
+The agreed PIT target is a mutation score strictly greater than 80% per applicable
+class and overall. This is separate from the existing >90% unit-code-coverage
+target. Review live mutants and improve tests for meaningful gaps. Keep a maintained
+record of intentionally surviving mutants with identity, rationale and supporting
+evidence; reviewers must validate that rationale. These survivors still count in
+the score. If the target cannot be met, raise `HITL-checkpoint` rather than silently
+exclude mutants or waive the gate. Tool configuration and automated enforcement
+remain to be implemented; this is not a claim that PIT currently runs.
 
 [//]: # (We follow **Test-Driven Development &#40;TDD&#41;** when writing new code when writing new code: write a failing test first, implement the minimal code to pass, then refactor. Tests are not an afterthought—they drive design decisions and serve as living documentation.)
 
@@ -102,7 +151,10 @@ path, never tool output containing environment-specific path prefixes.
 ## Test Categories
 
 ### Unit Tests
-Test business logic in isolation. Mock all dependencies. These are your primary safety net—fast, focused, and numerous. Test edge cases, validation rules, and error handling. Don't test simple getters/setters or framework code.
+Test business logic in isolation. Use real lightweight collaborators where practical
+and test doubles at boundaries when isolation requires them; do not mock every
+internal dependency by default. Test edge cases, validation rules and error handling.
+Do not test simple getters/setters or framework code.
 
 **Domain events:** When testing code that emits domain events, assert event properties — never only the event type. The right event type with wrong data is still a bug.
 
@@ -117,6 +169,10 @@ Verify components work together with real dependencies. Use Testcontainers for P
 
 ### Contract Tests (Future)
 When services multiply, contract tests prevent breaking changes between API consumers and producers. The consumer defines expectations; the producer verifies compliance. Critical for microservices independence.
+
+Both consumer/provider compatibility and provider/specification conformance are
+tracked in [Concepts to Try](./CONCEPTS_TO_TRY.md#contract-testing). The initial
+agent workflow retains a deferred stage but adds no contract tests yet.
 
 ### E2E Tests
 Validate complete user journeys through the running system. Expensive to write and maintain—reserve for critical paths only: authentication flows, core business transactions, payment processing. Run against `docker compose up`.
