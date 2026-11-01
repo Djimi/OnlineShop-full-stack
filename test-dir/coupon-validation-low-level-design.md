@@ -1,9 +1,9 @@
 # Coupon validation endpoint — low-level design
 
-**Status:** Revision 1, blocked on three product/rollout decisions. No production
+**Status:** Revision 2, blocked on three product/rollout decisions. No production
 code or tests are authorized by this document.
 
-This revision addresses the technical findings from the first low-level review.
+This revision addresses the technical findings from both low-level reviews.
 It does not invent seed records, choose an existing-database rollout, or approve
 new public Problem Details values. Those decisions remain at the human gate in
 [Unresolved decisions](#unresolved-decisions).
@@ -149,6 +149,8 @@ classDiagram
     class InvalidCouponCodeException
     class CouponRepositoryUnavailableException
     class CouponExceptionHandler {
+        <<RestControllerAdvice assignableTypes=CouponController>>
+        <<Order HIGHEST_PRECEDENCE>>
         +handleInvalidCouponCode(InvalidCouponCodeException, HttpServletRequest) ResponseEntity~ProblemDetail~
         +handleUnreadableRequest(HttpMessageNotReadableException, HttpServletRequest) ResponseEntity~ProblemDetail~
         +handleRepositoryUnavailable(CouponRepositoryUnavailableException, HttpServletRequest) ResponseEntity~ProblemDetail~
@@ -160,6 +162,7 @@ classDiagram
     }
     class SpringDataCouponRepository {
         <<interface>>
+        <<transactional readOnly method>>
         +findByCode(String) Optional~CouponJpaEntity~
     }
     class CouponJpaEntity
@@ -213,11 +216,21 @@ string token and reports every other non-null token through the deserialization
 context. It performs no trimming, case conversion, or business validation.
 
 `CouponExceptionHandler` is a public `@RestControllerAdvice` scoped with
-`assignableTypes = CouponController.class`. It owns only coupon transport errors;
-it does not alter existing Items error responses. Its three public handler methods
-return `ResponseEntity<ProblemDetail>` and explicitly set
-`application/problem+json`. The exact public fields remain blocked on the Problem
-Details decision below.
+`assignableTypes = CouponController.class` and annotated
+`@Order(Ordered.HIGHEST_PRECEDENCE)`. It owns only coupon transport errors; it does
+not alter existing Items error responses. Explicit highest precedence is required
+because Spring MVC walks ordered applicable advice beans and stops at the first
+resolved handler. Without it, the existing unscoped `GlobalExceptionHandler`
+could consume these exceptions through its `IllegalArgumentException` or generic
+`Exception` mappings. Changing the global advice order would affect every Items
+controller, while controller-local handlers would mix error serialization into
+`CouponController`; scoped higher-priority advice is the narrowest deterministic
+choice.
+
+The advice's three public handler methods return `ResponseEntity<ProblemDetail>`
+and explicitly set `application/problem+json`. They do not log request bodies,
+submitted codes, or exception messages. The exact public fields remain blocked on
+the Problem Details decision below.
 
 `InvalidCouponCodeException` is a public final domain exception extending
 `IllegalArgumentException`. `CouponRepositoryUnavailableException` is a public
@@ -277,7 +290,20 @@ Optional<Coupon> findByCode(CouponCode code);
 persistence adapter. `CouponMapper` translates between JPA and domain types.
 
 `SpringDataCouponRepository` extends `JpaRepository<CouponJpaEntity, UUID>` and
-declares `Optional<CouponJpaEntity> findByCode(String code)`.
+declares this package-private infrastructure boundary:
+
+```java
+@Transactional(readOnly = true)
+Optional<CouponJpaEntity> findByCode(String code);
+```
+
+The annotation is on the declared query method, not the use case or adapter.
+Spring Data does not inherit `SimpleJpaRepository`'s class-level transaction for a
+newly declared query method. An adapter-level transaction is also unsuitable:
+transaction begin/commit would surround, and therefore escape, the adapter's
+availability translation. Method-level repository annotation places the complete
+transaction interceptor inside the adapter's `try` boundary and limits the
+transaction to the database call.
 
 `JpaCouponRepositoryAdapter` implements the domain repository. It unwraps the
 normalized value, performs the lookup, and maps the result. Its public
@@ -332,8 +358,11 @@ validity range changed. No update policy is approved.
 
 The database does not duplicate Java's `Locale.ROOT` uppercase rule with
 PostgreSQL `UPPER`; those operations can differ by database collation and Unicode
-behavior. All application and seed writes must pass through the Java normalization
-rule before storage. The database still enforces nonblank length and uniqueness.
+behavior. Application writes must pass through `CouponCode`. SQL seed literals
+cannot pass through that Java object, so each approved literal must be produced in
+canonical form and independently verified by applying the Java normalization rule
+and comparing it with the stored value. The database still enforces nonblank
+length and uniqueness.
 
 The exact seed rows are intentionally not specified. Their codes, percentages,
 states, and UTC validity instants determine visible product behavior and require
@@ -467,8 +496,10 @@ flowchart LR
 | Unknown and every business-invalid state have one uniform result | Unit | Use-case results with fixed clock; no invalidity reason |
 | Strict JSON token type and all malformed request shapes | Items HTTP integration | Real random-port HTTP covers numeric, boolean, object, array, null, missing, blank, oversized, malformed JSON, and missing body |
 | `200` valid/invalid response shape and approved Problem Details contract | Items HTTP integration | Status, media type, all approved fields, and absence of submitted code |
+| Coupon advice precedence and error isolation | Items HTTP integration | Coupon malformed/outage requests use `application/problem+json`; an existing Items error still uses its current JSON body; captured logs contain no submitted coupon code |
 | Normalized lookup and every schema constraint | PostgreSQL integration | PostgreSQL 18 Testcontainer queries and rejected invalid rows |
-| PostgreSQL unavailable becomes `503`, while unrelated failures remain `500` | Items HTTP integration | Dedicated random-port scenario stops its PostgreSQL container after startup and observes the public response; no mocked repository exception is sufficient |
+| Approved SQL seeds are canonically normalized | PostgreSQL integration | After applying the real seed script, every stored seed code equals Java `trim().toUpperCase(Locale.ROOT)`; exact rows wait for decision 1 |
+| Repository transaction and PostgreSQL unavailable translation | Items HTTP integration | Dedicated random-port scenario stops its PostgreSQL container after startup and observes `503` through the annotated declared query; unrelated failures remain `500`; no mocked repository exception is sufficient |
 | Coupon route rewrite and protected-path boundary | Gateway focused tests | `/coupons/validate` rewrites correctly; `/coupons-malicious` is not treated as protected coupon traffic |
 | Authentication and authenticated rate-limit identity | Gateway focused tests | Coupon path requires bearer auth; successful auth supplies the user key consumed by rate limiting |
 | Public assembled journey | Assembled E2E | Through gateway: authenticated seeded valid and invalid requests; exact seed assertions wait for decision 1 |
