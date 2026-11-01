@@ -1,5 +1,14 @@
 # Specification-driven development
 
+This is the project's opt-in specification-driven delivery flow. Direct delivery
+is the default unless the user explicitly selects this flow or explicitly asks to
+continue an existing change package under `spec/changes/`. See the project-wide
+[delivery mode rules](../AGENTS.md#delivery-modes).
+
+Once selected, this flow's specification, design and plan approval gates apply
+until its work is completed or the user explicitly changes modes. Changing modes
+does not approve unresolved decisions or authorize changes to approved contracts.
+
 ## Migration status
 Migration is in progress. Coverage is incomplete; specs are **not yet the
 project-wide source of truth**. Read relevant code and existing documentation
@@ -34,6 +43,10 @@ Use the files a change needs; combine small prose sections rather than repeat
 them. Link instead of duplicating. Keep canonical contract artifacts separate.
 
 ## Workflow
+
+The following workflow applies only after specification-driven delivery has been
+selected. Its approval gates are not prerequisites for direct delivery.
+
 ```mermaid
 flowchart LR
   investigate[Investigate] --> propose[Propose]
@@ -84,7 +97,8 @@ at their handoffs. The planner does not implement or run experiments or checks;
 execution belongs to the human or a separately authorized implementation task/agent.
 An approved PoC-only plan does not authorize later implementation. A scoped
 experiment against a defined but provisional spec needs explicit human approval;
-production delivery requires approved requirements, design and plan. Documentation-only
+production delivery through this flow requires approved requirements, design and
+plan. Documentation-only
 restructuring is not delivery of the features described in those documents.
 
 ## Responsibilities

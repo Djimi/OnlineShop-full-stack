@@ -11,6 +11,11 @@ reconciliation. A full delegated delivery run remains unverified.
 Coordinate bounded work from an approved feature specification and plan.
 Use independent review and explicit human control.
 
+This workflow belongs to the opt-in specification-driven delivery mode defined
+by the project-wide [delivery mode rules](../../../AGENTS.md#delivery-modes). It is
+not a prerequisite for direct delivery. Selecting it does not weaken any approval
+gate in this document.
+
 - This document specifies the workflow for maintainers.
 - Specialist skills own operating rules; thin agents explicitly load them.
 - Orchestrator and explorer retain self-contained procedures.

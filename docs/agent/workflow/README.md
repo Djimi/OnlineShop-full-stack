@@ -4,6 +4,11 @@ Reusable specialist skills support delegated delivery and direct human-managed w
 Thin agents provide role selection, required loading and runtime permissions.
 The orchestrator and explorer retain self-contained instructions.
 
+This workflow is available only within the opt-in specification-driven delivery
+mode defined by the project-wide [delivery mode rules](../../../AGENTS.md#delivery-modes).
+Ordinary direct delivery does not require this workflow, its specialist roles, or
+its approval artifacts. Once this workflow is selected, all gates below still apply.
+
 - [Specification and decisions](specification.md): maintained contract, not runtime instructions.
 - [Migration handoff](skills-migration-handoff.md): migration scope/acceptance, not a runtime dependency.
 - [Verification evidence](artifacts/skills-migration-verification.md) and

@@ -98,13 +98,24 @@ failure recovery, and teardown.
 See [docs/GIT_WORKFLOW.md](./docs/GIT_WORKFLOW.md) for branch naming and
 commit message conventions.
 
-## Specification-driven development
+## Delivery modes
 
 Migration is in progress. Specification coverage is incomplete; specs are not
 yet the project-wide source of truth.
 
-- Read relevant specs and inspect existing code before changing behavior.
-- Use [spec/README.md](./spec/README.md) for navigation and the workflow.
+- **Direct delivery is the default.** Inspect the relevant code, tests,
+  documentation and existing specifications, then implement and verify the
+  requested change. A proposal, change specification, design and plan are not
+  required unless the user selects specification-driven delivery.
+- **Specification-driven delivery is opt-in.** Use
+  [spec/README.md](./spec/README.md) when the user explicitly requests that flow
+  or explicitly asks to continue an existing change package under `spec/changes/`.
+  Its approval gates apply only after this mode is selected.
+- A user may select either mode at the start of a task. Agents may recommend the
+  specification-driven flow for consequential or uncertain work, but must not
+  silently select it or block direct delivery solely because specification
+  artifacts are absent.
+- In both modes, read relevant specs and inspect existing behavior before changing it.
 - Approved change specs define intended behavior, not proof of delivery.
 - Do not change approved contracts without human approval. Report conflicts
   between specs, code and existing documentation before deciding how to proceed.
