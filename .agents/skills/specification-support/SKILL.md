@@ -1,14 +1,14 @@
 ---
 name: specification-support
-description: Shared manual-compatible authority and safe investigation for specification and planning roles.
+description: Shared manual-compatible authority and safe investigation for specification review and planning roles.
 ---
 
-# Specification and planning support
+# Specification review and planning support
 
 - Required: bounded task, available requirements/decisions, applicable instructions
   and intended artifact or review destination. Manual use needs no workflow state,
   fabricated IDs or session metadata. Clarify consequential missing inputs.
-- The caller's assigned role is `specification`, `spec-reviewer` or `planner`;
+- The caller's assigned role is `spec-reviewer` or `planner`;
   its entry instructions own loading this support, not the reverse. Do not reload
   skills already present in this execution. Required skill unavailable → BLOCKED.
   Read `spec/README.md`; specs remain incomplete
@@ -29,8 +29,8 @@ description: Shared manual-compatible authority and safe investigation for speci
   replacement; do not fabricate IDs or observed runtime settings.
 - Human-managed independent specialist review requires a separate authorized session;
   switching roles within the author's session is not independent. The specification
-  author may delegate its existing independent specification-review role when
-  supported; other specification/planning specialists delegate only explorers.
+  author follows its self-contained skill for independent review delegation;
+  specification-review/planning specialists delegate only explorers.
   Manual users may instead manage that separate review handoff. Evaluate feedback
   against intent/evidence; escalate unresolved decision conflicts. Reviewers do not fix.
 - If verification design applies, explicitly load each applicable test-level skill:

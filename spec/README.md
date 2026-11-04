@@ -26,7 +26,6 @@ spec/
 ├── domains/<domain>/spec.md       # Documented current contracts; coverage marked
 ├── architecture/spec.md          # Current architecture/constraints; coverage marked
 ├── changes/<feature>/            # Proposed or approved work, not necessarily delivered
-│   ├── proposal.md               # Why, goals, scope
 │   ├── specification.md          # ADDED/MODIFIED/REMOVED delta + contract links
 │   ├── design.md                 # Technical approach and flows
 │   ├── plan.md                   # Implementation and verification tasks
@@ -41,6 +40,9 @@ spec/
 Empty domains/change/archive folders are scaffolding, not completed baselines.
 Use the files a change needs; combine small prose sections rather than repeat
 them. Link instead of duplicating. Keep canonical contract artifacts separate.
+Start `specification.md` with a short purpose-and-scope paragraph, normally two or
+three sentences. Keep detailed requirements and rationale in their relevant sections
+or ADRs.
 
 ## Workflow
 
@@ -62,18 +64,22 @@ flowchart LR
 
 1. **Investigate:** read relevant current specs, architecture, code and existing
    docs. Separate observations from approved requirements. Clarify intent first.
-2. **Propose:** record why, goals, scope and exclusions in the active change.
+2. **Propose:** clarify the intended outcome and scope with the human. Record their
+   essence in the specification's short opening paragraph; put details below it.
 3. **Specify:** show explicit deltas and link complete final contracts for only
    added/changed operations/resources and necessary referenced types. Omit
    unrelated unchanged operations. Use OpenAPI for HTTP, AsyncAPI/payload schemas
    for messages, `.proto` for gRPC, database schemas and structured logging
    contracts when affected. Keep artifacts inside the change folder.
-4. **Design:** explain technical flows. Discuss consequential ordering,
+4. **Design:** lead with focused Mermaid diagrams of relevant data, component and
+   internal flows, then explain details. Follow the specification skill's
+   [flow-diagram guidance](../.agents/skills/specification/SKILL.md#make-flows-quick-to-grasp).
+   Discuss consequential ordering,
    parallelism, retries, timeouts and partial failures before committing to them.
    Add ADRs only for significant architecture, not feedback on unapproved drafts.
 5. **Approve specification:** obtain explicit human approval of requirements and
-   design. The specification agent hands these to the separate planner; it does
-   not own the delivery plan. Approval is not proof of delivery.
+   design. Finish with links to the authored files, approval state and unresolved
+   risks. Approval is not proof of delivery or authority to execute.
 6. **Plan and approve:** the planner owns `plan.md`. Show consequential risks and
    unknowns first; propose experiments and decision gates for human choice. Plan
    small increments with verification methods, expected evidence and stop/continue

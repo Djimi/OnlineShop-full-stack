@@ -82,6 +82,10 @@ inputs or runtime capabilities require clarification, not assumptions.
 | Documentation/review | `workflow/documentation-writer`, `workflow/documentation-reviewer` | `documentation-writer`, `documentation-reviewer` |
 | Slice and final QA | `workflow/verifier` | `verifier` |
 
+The `specification` skill contains its full authoring procedure, restored from the
+pre-migration agent. Its wrapper loads only that skill; specification review and
+planning retain their supporting skill loads.
+
 Delivery role skills explicitly load shared delivery guidance and relevant supporting
 skills. Combined testing retains explicit unit/slice, integration and E2E visibility;
 the approved matrix determines applicability, not which skills happen to be loaded.

@@ -51,8 +51,8 @@ workflow PR. They explicitly selected specification-only migration: no wishlist
 implementation, current-domain promotion, archive or changelog entry.
 
 The approved contracts and historical ADR identifiers are preserved. The change
-entry is now specification.md; architecture.md became design.md; proposal.md
-restates the approved why/scope, and plan.md was introduced as a DRAFT task breakdown.
+entry is now specification.md; architecture.md became design.md, and plan.md
+was introduced as a DRAFT task breakdown.
 Feature ID is UNASSIGNED until supplied by the human; no archive ID was invented.
 Planned-feature announcements are removed from service guides rather than moved
 to other implemented documentation. This applies the human's earlier correction

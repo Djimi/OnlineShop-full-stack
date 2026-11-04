@@ -350,6 +350,11 @@ Workers return decision needs to their parent.
 
 - Canonical portable procedures live in `.agents/skills/<id>/SKILL.md`; wrappers
   retain role, required loading and adapter metadata/permissions only.
+- The specification author's skill is self-contained, restored from the agent body
+  at `1419938` with harness-neutral tool references, then revised to describe its
+  output files rather than downstream agent handoffs. Its wrapper loads only
+  `specification`; support and test-level skill loads are no longer prerequisites
+  for that role. Review and planning retain their own required loads.
 - Native skill loading is required. Unavailable required skills/capabilities block;
   no fallback file-loading system or inline/embedded execution mode is provided.
 - Direct human invocation supplies scope, contracts/inputs, reporting destination
@@ -500,6 +505,10 @@ This record explains rationale; it is not a second contract.
 | D26 | Delivery-role journals and scoped commits; metadata in YAML, no hashes in journals | Preserve rounds/recovery, reuse role sessions within a slice; spec/planning exempt |
 | D27 | Project-wide safe explorer delegation, concurrent where useful | Read-only non-recursive exception, not parallel delivery authority |
 | D28 | Harness-neutral instructions/docs; shared skills under `.agents/skills/` | Human correction during migration; adapter configuration and verified runtime details stay separate |
+| D29 | Restore the pre-migration specification author procedure inside one self-contained skill | Human requested the old agent content in the skill; later additions remain for discussion before adoption |
+| D30 | Describe specification authoring through its output files, without downstream agent references | Human requested file-focused scope instead of planner-agent coupling; planning and execution remain separate responsibilities |
+| D31 | Put brief purpose and scope in the specification | Human requested a short opening; detailed requirements and rationale stay in their relevant sections or ADRs |
+| D32 | Use focused Mermaid diagrams as quick-grasp views of specified flows; place this cross-cutting guidance before the procedure | Human requested relevant data, component and internal flows with useful contract details; omit unrelated interfaces and keep full contracts canonical |
 
 ## Verification status
 

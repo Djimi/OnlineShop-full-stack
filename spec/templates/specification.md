@@ -6,8 +6,10 @@ Status: DRAFT (human approval pending).
 behavior first, then requirements/flows, then linked technical contracts. The
 specification and plan must be understandable without the agent context map.>
 
-## Summary
-<One or two sentences. Link proposal instead of repeating it.>
+## Purpose and scope
+<One short paragraph, normally two or three sentences: problem, intended outcome
+and essential scope boundary. Keep detailed requirements, exclusions and rationale
+in the relevant sections or ADRs; do not repeat them here.>
 
 ## Delta
 | Area | ADDED / MODIFIED / REMOVED | Resulting contract |

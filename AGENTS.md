@@ -144,7 +144,6 @@ spec/
 ├── domains/<domain>/spec.md          # Documented current domain contracts
 ├── architecture/spec.md             # Documented current architecture
 ├── changes/<feature>/               # Proposed or approved work
-│   ├── proposal.md                  # Why, goals, scope
 │   ├── specification.md             # Deltas and canonical contract links
 │   ├── design.md                    # Technical flows and approach
 │   ├── plan.md                      # Implementation and verification tasks

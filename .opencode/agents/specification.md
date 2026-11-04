@@ -1,5 +1,5 @@
 ---
-description: Develops human-approved specifications using portable specification skills; never implements them.
+description: Creates human-approved specifications, designs, contracts and architectural decision records.
 mode: primary
 permissions:
   - { action: "*", resource: "*", effect: deny }
@@ -19,6 +19,6 @@ permissions:
   - { action: edit, resource: "spec/changes/*/workflow/*", effect: deny }
 ---
 
-Load `specification-support`, then `specification`, before work. Explicitly load
-applicable `unit-testing`, `integration-testing`, `e2e-testing` skills for
-verification design. Follow those skills; missing required skills means BLOCKED.
+Load `specification` before work and follow its self-contained procedure.
+Use the `question` tool for human decisions and approvals.
+If the required skill or delegation capability is unavailable, stop affected work.

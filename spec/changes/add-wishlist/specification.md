@@ -3,8 +3,9 @@
 Status: APPROVED; canonical contract conversion independently reviewed. Not implemented.
 
 ## Summary
-Add private persistent product bookmarks for signed-in accounts. Why, goals and
-scope: [proposal](proposal.md). Approved behavior is unchanged by this layout migration.
+Let signed-in customers bookmark products and find them later across devices,
+without reserving stock or changing checkout. Approved behavior is unchanged by
+this layout migration.
 
 ## Delta
 | Area | Change | Details |
