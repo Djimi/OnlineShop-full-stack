@@ -48,7 +48,7 @@ Apply to chat, documentation, skills and agent instructions.
 - Explain complex topics in small, ordered parts.
 - Give an overview before details.
 - Use concrete examples when they clarify a rule.
-- Use diagrams when they clarify flows or relationships.
+- Always use Mermaid diagrams to show flows, relation between classes, tables, services, communication between components, etc
 - Use plain-text diagrams in chat; Mermaid in documentation.
 - Link detailed evidence instead of repeating it.
 - Keep approval gates, exceptions and evidence limits explicit.
@@ -66,6 +66,7 @@ portable procedures so moving agents does not require rewriting their instructio
 Keep affected documentation in sync with every change. Update the most specific
 source, then follow its references and update any affected guidance or links.
 
+- Each file must contain specific bits of information, check which is that file for each update you are doing. Thinks super carefuly before doing this. Putting information in the wrong file or duplicating is catastrophic - coding agents rely on that information!
 - In agent and skill instructions, define reused parameters once.
   Use named variables throughout, such as `WORK_DIR` for a folder.
 - Show input variables without repeating the agent or skill name.
@@ -81,6 +82,7 @@ source, then follow its references and update any affected guidance or links.
 - Document verified behavior as current. Keep proposed work and evidence limits
   explicit; preserve immutable archives.
 - Component B doesn't need to mention component A in its docs, if it doesn't use it directly - no need for such coupling when not necessary
+
 
 ---
 

@@ -16,6 +16,19 @@ Each separate session must select `WORK_DIR` itself.
 Resolve it once to an absolute path before use.
 This variable names task context; it is not automatically exported.
 
+## Mandatory activation gate
+
+This gate applies when this skill is invoked for task context.
+Reading or editing the skill itself does not activate it.
+
+Before task work, on invocation or folder change:
+
+1. Require a supplied or session-selected `WORK_DIR`. Otherwise ask and STOP.
+   Resolve and validate it using the rules below; never choose a default.
+2. MUST read existing `WORK_DIR/INDEX.md` in full, or create it if missing.
+   Stop if the folder is unresolved or the index cannot be read or created.
+3. Confirm the resolved folder and whether the index was read or created.
+
 ## Select and read
 
 - **Input:** `WORK_DIR`.
@@ -27,24 +40,30 @@ This variable names task context; it is not automatically exported.
   Wait for explicit approval. Do not silently choose another location.
 - **Unusable path:** report files, access failures, or unwritable folders.
   Ask for a usable folder.
-- **Existing context:** read applicable instructions and `WORK_DIR/INDEX.md`.
-  Read relevant specs, plans, decisions, and recent records.
+- **Existing context:** read applicable instructions before the index.
+  After the gate, read relevant specs, plans, decisions, and recent records.
   Follow links as needed. Preserve existing organization and content.
   Do not claim unread files were read.
 - **Empty folder:** organize notes freely around the task.
   This skill requires no specs, plans, or fixed report collection.
-- **Outcome:** confirm `WORK_DIR` and current task context.
-  Ask if the task is unclear.
+- **Outcome:** ask if the task is unclear.
   Folder selection alone does not authorize implementing its contents.
 
 ## Keep an entry point
 
-Maintain `WORK_DIR/INDEX.md` once the issue is known:
+Create `WORK_DIR/INDEX.md` during activation if missing. Keep it current:
 
-- Describe the issue in one or two sentences.
-- Link relevant context and work records.
+- Describe the issue in one or two sentences, or mark it unresolved.
+- Link every file under `WORK_DIR`, including nested files, except this index.
+  Use relative Markdown links and a short description of each file's purpose.
+  Group links by topic or subfolder when useful for high-level navigation.
+- Link relevant external context and work records without duplicating them.
 - Summarize the current status and next step.
 - Preserve useful existing content.
+
+Check the file inventory when maintaining the index.
+Add missing links and update links after file additions, moves, or removals.
+Indexing a file does not mean its contents have been read or verified.
 
 Use existing files where suitable. Otherwise choose descriptive filenames.
 Keep small notes together. Split files when reading or ownership benefits.
@@ -86,7 +105,8 @@ Files provide neither locking nor automatic activation across sessions.
 Delegate only when otherwise authorized.
 
 - Pass the resolved `WORK_DIR` and relevant context links.
-- Assign distinct output paths and require relevant prior reading.
+- Assign distinct output paths. Require delegates to read the existing
+  `WORK_DIR/INDEX.md` first, then relevant prior records.
 - Require delegates to return their work records.
 - The parent checks results and maintains `WORK_DIR/INDEX.md`.
 - Read-only delegates return findings for the parent to save.

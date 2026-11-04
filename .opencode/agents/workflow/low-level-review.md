@@ -1,5 +1,5 @@
 ---
-description: Produces bounded low-level design from approved intent through reusable design skills.
+description: Independently reviews bounded low-level design and compile-checks scaffolding; writes reports only.
 mode: subagent
 permissions:
   - { action: "*", resource: "*", effect: deny }
@@ -15,7 +15,7 @@ permissions:
   - { action: edit, resource: "docs/agent/workflow/artifacts/*", effect: allow }
 ---
 
-Load `delivery-work`, then `low-level-designer`, before work. Explicitly load applicable
-`unit-testing`, `integration-testing`, `e2e-testing` skills for verification design.
+Load `delivery-work`, then `low-level-review`, before work. Explicitly load applicable
+`unit-testing`, `integration-testing`, `e2e-testing` skills for verification review.
 Follow those skills; missing required skills means BLOCKED. Unsupported manual
-artifact/report paths require explicit adapter permission approval.
+report paths require explicit adapter permission approval.

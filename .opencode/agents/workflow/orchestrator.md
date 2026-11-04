@@ -77,7 +77,7 @@ All slices -> final QA approval -> assembled/full checks -> final human acceptan
 ```
 
 - Profiles: `workflow/context` for authorized enrichment;
-  `workflow/low-level-designer` / `workflow/design-reviewer`;
+  `workflow/low-level-design` / `workflow/low-level-review`;
   `workflow/testing-writer` / `workflow/testing-reviewer`;
   `workflow/implementer` / `workflow/code-reviewer`;
   `workflow/documentation-writer` / `workflow/documentation-reviewer`;

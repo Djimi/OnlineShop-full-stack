@@ -1,12 +1,12 @@
 # Coupon validation endpoint — low-level design
 
-**Status:** Revision 2, blocked on three product/rollout decisions. No production
-code or tests are authorized by this document.
+**Status:** Revision 3, class design approved and all product/rollout decisions
+resolved. No production code or tests are authorized by this document.
 
-This revision addresses the technical findings from both low-level reviews.
-It does not invent seed records, choose an existing-database rollout, or approve
-new public Problem Details values. Those decisions remain at the human gate in
-[Unresolved decisions](#unresolved-decisions).
+This revision incorporates the delegated human authority recorded in
+[Coupon validation decisions](./2026-11-01-coupon-validation-decisions.md). It
+defines seed records, a non-destructive Flyway rollout, and exact feature-local
+Problem Details contracts.
 
 ## Inputs and scope
 
@@ -89,6 +89,18 @@ The API does not reveal the reason.
 Malformed requests return RFC 9457 Problem Details with `400 Bad Request`.
 Database unavailability returns a safe RFC 9457 response with
 `503 Service Unavailable`. Neither response includes the submitted code.
+
+Coupon Problem Details use `application/problem+json` and exactly these public
+fields. The optional RFC 9457 `instance` member is omitted because the service
+cannot identify the gateway-visible occurrence without exposing an internal path.
+
+| Status | `type` | `title` | `detail` |
+|---|---|---|---|
+| `400` | `https://api.onlineshop.com/errors/invalid-coupon-request` | `Invalid Coupon Request` | `The coupon validation request is malformed.` |
+| `503` | `https://api.onlineshop.com/errors/coupon-validation-unavailable` | `Coupon Validation Unavailable` | `Coupon validation is temporarily unavailable. Try again later.` |
+
+No extension member, submitted code, exception message, database detail, or stack
+trace is included. Existing non-coupon error contracts remain unchanged.
 
 Request rules:
 
@@ -229,8 +241,8 @@ choice.
 
 The advice's three public handler methods return `ResponseEntity<ProblemDetail>`
 and explicitly set `application/problem+json`. They do not log request bodies,
-submitted codes, or exception messages. The exact public fields remain blocked on
-the Problem Details decision below.
+submitted codes, or exception messages. They populate only the exact public fields
+defined by the HTTP contract and omit `instance`.
 
 `InvalidCouponCodeException` is a public final domain exception extending
 `IllegalArgumentException`. `CouponRepositoryUnavailableException` is a public
@@ -364,15 +376,41 @@ canonical form and independently verified by applying the Java normalization rul
 and comparing it with the stored value. The database still enforces nonblank
 length and uniqueness.
 
-The exact seed rows are intentionally not specified. Their codes, percentages,
-states, and UTC validity instants determine visible product behavior and require
-human approval. Implementation of `02-data.sql` is blocked until decision 1 below.
+Seed state is evaluated at reference instant `2026-11-01T00:00:00Z`:
 
-The repository currently relies on PostgreSQL initialization scripts, not a
-migration tool. Changed scripts run only when creating a fresh database volume.
-Existing volumes require a non-destructive migration path. Volume recreation is
-destructive and must never be the automatic or default upgrade mechanism. No path
-is selected yet; schema implementation and rollout are blocked by decision 2.
+| Code | Discount | Active | `validFrom` inclusive | `validUntil` exclusive | State at reference |
+|---|---:|---|---|---|---|
+| `WELCOME15` | 15 | true | `2020-01-01T00:00:00Z` | `2100-01-01T00:00:00Z` | Valid |
+| `FUTURE20` | 20 | true | `2100-01-01T00:00:00Z` | `2101-01-01T00:00:00Z` | Future |
+| `EXPIRED10` | 10 | true | `2020-01-01T00:00:00Z` | `2021-01-01T00:00:00Z` | Expired |
+| `INACTIVE25` | 25 | false | `2020-01-01T00:00:00Z` | `2100-01-01T00:00:00Z` | Inactive |
+
+Database UUIDs are deterministic migration details, not API contracts. The seed
+migration uses fixed UUIDs and `INSERT ... ON CONFLICT DO NOTHING`. Later seed
+changes require a new migration; editing an applied migration is forbidden.
+
+Flyway becomes the sole Items schema and seed owner. Spring Boot-managed Flyway
+runs before Hibernate's existing `ddl-auto: validate` check:
+
+1. `V1__create_items_schema_and_seed.sql` represents the current Items schema and
+   seed baseline for empty databases.
+2. `V2__create_coupons.sql` creates the constrained coupon table.
+3. `V3__seed_coupons.sql` inserts the four approved coupon rows.
+4. Remove the Items PostgreSQL `/docker-entrypoint-initdb.d` mount. Do not retain
+   two schema owners.
+
+Fresh databases start empty and apply `V1` through `V3` automatically when Items
+starts. A retained database follows this non-destructive, serialized upgrade:
+
+1. Back up the Items database and stop Items writes.
+2. Verify the existing `items` table and index match the `V1` baseline.
+3. Run Flyway `baseline` at version `1` with the same Flyway version managed by the
+   Items application. Never enable `baselineOnMigrate` globally.
+4. Run Flyway `migrate`, applying `V2` and `V3` in one deployment step.
+5. Start Items and require both Flyway validation and Hibernate schema validation.
+
+Any failed baseline pre-check or migration stops deployment. Volume deletion,
+automatic repair, and migration checksum edits are forbidden recovery paths.
 
 ## Success flow
 
@@ -422,8 +460,8 @@ Use the coupon-scoped `CouponExceptionHandler`, not the existing global handler.
 It maps unreadable JSON and `InvalidCouponCodeException` to the coupon `400`, and
 `CouponRepositoryUnavailableException` to the coupon `503`. This prevents a
 feature-local change from silently migrating all Items errors. All three handlers
-must omit the coupon code from response fields and logs. Exact public Problem
-Details values remain blocked by decision 3.
+must omit the coupon code from response fields and logs. They return the exact
+feature-local Problem Details fields defined in the HTTP contract.
 
 ## Transaction and concurrency boundaries
 
@@ -479,8 +517,14 @@ flowchart LR
 - `Items/src/main/java/com/onlineshop/items/infrastructure/persistence/repository/JpaCouponRepositoryAdapter.java`
 - `Items/src/main/java/com/onlineshop/items/web/exception/CouponExceptionHandler.java`
 - `Items/src/main/java/com/onlineshop/items/web/json/StrictCouponCodeDeserializer.java`
-- `Items/init-db/01-schema.sql`
-- `Items/init-db/02-data.sql`
+- `Items/pom.xml`
+- `Items/src/main/resources/application.yml`
+- `Items/src/main/resources/db/migration/V1__create_items_schema_and_seed.sql`
+- `Items/src/main/resources/db/migration/V2__create_coupons.sql`
+- `Items/src/main/resources/db/migration/V3__seed_coupons.sql`
+- `Items/init-db/01-schema.sql` (remove after migration ownership transfers)
+- `Items/init-db/02-data.sql` (remove after migration ownership transfers)
+- `docker-compose.yml` (remove the Items init-script mount)
 
 ### Gateway production paths
 
@@ -498,11 +542,12 @@ flowchart LR
 | `200` valid/invalid response shape and approved Problem Details contract | Items HTTP integration | Status, media type, all approved fields, and absence of submitted code |
 | Coupon advice precedence and error isolation | Items HTTP integration | Coupon malformed/outage requests use `application/problem+json`; an existing Items error still uses its current JSON body; captured logs contain no submitted coupon code |
 | Normalized lookup and every schema constraint | PostgreSQL integration | PostgreSQL 18 Testcontainer queries and rejected invalid rows |
-| Approved SQL seeds are canonically normalized | PostgreSQL integration | After applying the real seed script, every stored seed code equals Java `trim().toUpperCase(Locale.ROOT)`; exact rows wait for decision 1 |
+| Approved SQL seeds are canonically normalized | PostgreSQL integration | After applying `V3`, all four rows and states match the approved table, and every stored code equals Java `trim().toUpperCase(Locale.ROOT)` |
 | Repository transaction and PostgreSQL unavailable translation | Items HTTP integration | Dedicated random-port scenario stops its PostgreSQL container after startup and observes `503` through the annotated declared query; unrelated failures remain `500`; no mocked repository exception is sufficient |
 | Coupon route rewrite and protected-path boundary | Gateway focused tests | `/coupons/validate` rewrites correctly; `/coupons-malicious` is not treated as protected coupon traffic |
 | Authentication and authenticated rate-limit identity | Gateway focused tests | Coupon path requires bearer auth; successful auth supplies the user key consumed by rate limiting |
-| Public assembled journey | Assembled E2E | Through gateway: authenticated seeded valid and invalid requests; exact seed assertions wait for decision 1 |
+| Flyway fresh and retained-database paths | PostgreSQL integration | Empty database applies `V1`-`V3`; a verified `V1` retained schema baselines then applies `V2`-`V3`; Flyway and Hibernate validation succeed |
+| Public assembled journey | Assembled E2E | Through gateway: `WELCOME15` is valid; `FUTURE20`, `EXPIRED10`, and `INACTIVE25` return the uniform invalid response |
 
 The Items HTTP and persistence checks use real PostgreSQL 18 Testcontainers, not
 H2. Gateway tests should reuse existing filter/route facilities and avoid a full
@@ -515,8 +560,9 @@ is authorized. No test or production scaffolding is created by this design task.
 
 ## Implementation order
 
-1. Resolve all three human decisions below.
-2. Add the approved non-destructive database rollout and approved seed data.
+1. Transfer Items schema ownership to Flyway and verify both fresh and retained-
+   database paths.
+2. Add the approved coupon schema and seed migrations.
 3. Add domain value objects, coupon aggregate, and repository contract.
 4. Add JPA entity, mapper, Spring Data repository, and adapter.
 5. Add the UTC clock bean and validation use case.
@@ -524,22 +570,17 @@ is authorized. No test or production scaffolding is created by this design task.
 7. Add gateway routing and protected-path handling.
 8. Update service/API documentation after behavior is verified.
 
-## Unresolved decisions
+## Resolved decisions
 
-These are HITL checkpoints. Silence or implementation convenience is not approval.
+The user explicitly delegated these choices on 2026-11-01. The rationale and
+decision source are recorded in
+[Coupon validation decisions](./2026-11-01-coupon-validation-decisions.md).
 
-1. **Seed behavior:** approve every seed code, percentage, active state,
-   `validFrom`, and `validUntil` UTC instant. Identify the rows intended to be
-   valid, future, expired, and inactive at an explicit reference instant, or state
-   that fewer categories are required.
-2. **Existing databases:** choose either a supported migration mechanism and its
-   execution path, or limit automated initialization to fresh databases while
-   approving a manual, non-destructive SQL migration procedure for retained
-   volumes. Deleting a volume is not a migration plan.
-3. **Coupon Problem Details:** approve the exact `type`, `title`, safe `detail`, and
-   `instance` behavior for coupon `400` and `503` responses. The media type is
-   `application/problem+json`, status is `400` or `503`, submitted codes are never
-   included, and existing non-coupon error contracts stay unchanged.
+1. Four deterministic seed rows cover valid, future, expired, and inactive states.
+2. Flyway owns fresh and retained Items database evolution; retained databases use
+   an explicit verified baseline, never automatic baselining or volume deletion.
+3. Coupon `400` and `503` responses use the exact feature-local Problem Details
+   contract above and omit `instance`.
 
 ## Verification boundary
 

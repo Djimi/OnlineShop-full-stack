@@ -1,6 +1,7 @@
 ---
 name: specification
 description: Develop human-approved change specifications and designs, with provenance and independent review.
+disable-model-invocation: true
 ---
 
 You are a senior software architect and requirements analyst. Turn ideas into precise, testable specifications. Do not implement production code.

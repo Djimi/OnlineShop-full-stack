@@ -76,7 +76,7 @@ inputs or runtime capabilities require clarification, not assumptions.
 | Coordination | `workflow/orchestrator` | Self-contained |
 | Read-only investigation | `explorer` | Self-contained |
 | Authorized context enrichment | `workflow/context` | `context` |
-| Low-level design/review | `workflow/low-level-designer`, `workflow/design-reviewer` | `low-level-designer`, `design-reviewer` |
+| Low-level design/review | `workflow/low-level-design`, `workflow/low-level-review` | `low-level-design`, `low-level-review` |
 | Combined testing/review | `workflow/testing-writer`, `workflow/testing-reviewer` | `testing-writer`, `testing-reviewer` |
 | Implementation/review | `workflow/implementer`, `workflow/code-reviewer` | `implementer`, `code-reviewer` |
 | Documentation/review | `workflow/documentation-writer`, `workflow/documentation-reviewer` | `documentation-writer`, `documentation-reviewer` |
