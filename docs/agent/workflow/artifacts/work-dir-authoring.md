@@ -1,0 +1,51 @@
+# Work-dir revision — author journal
+
+## Round 1
+
+- **Intent:** user requested concise, durable task memory outside workflows,
+  harness/session provenance, and independent review with correction rounds.
+- **Scope:** [skill](../../../../.agents/skills/work-dir/SKILL.md),
+  [prompt entry point](../../../../prompts/test-prompt.md), and the
+  [shared-context specification](../specification.md#shared-task-context).
+- **Changes:** added resume checks, ideas/failed attempts, checkout state,
+  milestone persistence, write-failure reporting and available session provenance.
+  Replaced the stale prompt copy with a canonical link; shortened the workflow
+  summary to avoid maintaining a second instruction set.
+- **Decisions:** essential context lives in files; session history is optional.
+  Preserve the existing full file inventory and activation gates. Read relevant
+  detail rather than importing all history. No runtime adapters or scripts added.
+- **Evidence:** `git diff --check` passed. Python checks of all three changed
+  documents found valid local file links, balanced code fences and skill
+  frontmatter. These are static checks, not cross-harness execution proof.
+- **Limits:** no live session-resume, compaction or concurrent-writer experiment.
+  Existing unrelated root instructions and deleted task notes are outside scope.
+- **Provenance:** OpenCode author session; its exact ID/locator is unavailable.
+  Branch: `feature/skills-first-agent-workflow`; checkout: repository root.
+- **Next:** independent code/instruction review, then documentation review.
+
+## Round 2
+
+- **Accepted:** [instruction review](work-dir-code-review.md) found that the
+  unconditional writability gate contradicted read-only delegate support.
+- **Fix:** writers require writability and own index creation; read-only delegates
+  require an existing readable index and return missing-context blockers to the parent.
+- **Static walkthrough:** a readable index on a read-only mount permits delegated
+  investigation; a missing or unreadable index blocks it without file creation.
+  This is instruction inspection, not a live permission test.
+- **Checks:** final round-1 checks passed for all changed documents and the journal:
+  local file links, balanced fences, frontmatter and `git diff --check`.
+- **Review provenance:** OpenCode child session `ses_e243e1c68ffeZpURx8GQZIWV2d`,
+  supplied by the delegation tool; access/retention outside this harness is unknown.
+- **Next:** same-session re-review, then independent documentation review.
+
+## Completion
+
+- **Reviews:** [instruction review, round 2](work-dir-code-review.md#round-2--approved)
+  and [documentation review](work-dir-documentation-review.md) both approved with
+  zero remaining findings. The author checked both reports against their scope.
+- **Documentation-review provenance:** OpenCode child session
+  `ses_e243b8809ffeoAMhiwikyNiYz1`, supplied by the delegation tool.
+  Cross-harness retrieval and retention are unknown.
+- **Size:** the skill is 804 words, down from 908; the duplicate prompt is now a
+  four-line entry point. Runtime execution limits remain as recorded above.
+- **Outcome:** ready for use and final scoped delivery; no open review finding.

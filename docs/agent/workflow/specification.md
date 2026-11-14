@@ -96,22 +96,15 @@ Internal writer/reviewer rounds run within their approved subflow scope.
 ## Shared task context
 
 - The optional project skill [work-dir](../../../.agents/skills/work-dir/SKILL.md)
-  keeps decisions, completed work and links in a user-selected folder across sessions.
-- Invoking it activates its mandatory selection and index-reading gate. Without
-  a supplied or session-selected folder, ask the user and stop task work.
-  Read the existing index fully or create it once the folder is resolved.
-  Confirm the folder and index status; failed reads or creation block work.
-  Editing the skill does not activate it.
-- Each session selects the folder and reads prior context; delegated agents receive
-  its path from their parent. A missing folder requires approval before creation.
-- Sessions and delegates must read an existing `INDEX.md` before other task context
-  or work. It links every file in the folder tree except itself, with relative
-  Markdown links and short purpose descriptions. Keep this inventory current.
-- Existing specs and plans keep their organization. Empty folders allow freely
-  organized notes with `INDEX.md` as the entry point. Existing delivery gates and
-  canonical report destinations still apply.
-- This is instruction-based coordination, without file locking or automatic
-  activation in other sessions. Static validation does not prove multi-session use.
+  owns folder activation, indexing, milestone records and resume rules.
+  It works independently of this workflow.
+- Records retain decisions, ideas, attempts, changes, verification limits and next
+  steps, with available harness/session references for optional history retrieval.
+  Continuation must not depend on access to the original chat.
+- Workflow gates and canonical report destinations still apply. Link required
+  artifacts from the folder rather than moving or duplicating them.
+- Coordination is instruction-based, without file locking or automatic activation.
+  Static review does not prove multi-session or cross-harness execution.
 
 ## Planning and ownership
 

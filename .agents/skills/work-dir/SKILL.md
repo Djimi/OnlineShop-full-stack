@@ -1,138 +1,123 @@
 ---
 name: work-dir
-description: Share task context across sessions and delegated agents. Use when the user selects a folder for decisions, completed work, specs, plans, or freeform notes.
+description: Save and resume task context across sessions and harnesses, with or without a workflow. Use when the user selects a folder for decisions, changes, ideas, or handoff notes.
 ---
 
 # Work directory
 
-Use `WORK_DIR` as shared task memory.
-Read previous work. Leave context for the next session.
-Keep this selection until the user changes it.
-Each separate session must select `WORK_DIR` itself.
+Use `WORK_DIR` as durable task memory, with or without a workflow.
+Save enough to continue without the original chat; avoid transcript dumps.
 
 ## Variable
 
-`WORK_DIR`: the user's folder path or reference.
-Resolve it once to an absolute path before use.
-This variable names task context; it is not automatically exported.
+`WORK_DIR`: the user-selected folder, resolved once against the invocation directory
+to an absolute path. Keep it until changed; it does not change command directories.
 
-## Mandatory activation gate
+## Activate and resume
 
-This gate applies when this skill is invoked for task context.
-Reading or editing the skill itself does not activate it.
+Reading or editing this skill does not activate it. Otherwise, before task work:
 
-Before task work, on invocation or folder change:
-
-1. Require a supplied or session-selected `WORK_DIR`. Otherwise ask and STOP.
-   Resolve and validate it using the rules below; never choose a default.
-2. MUST read existing `WORK_DIR/INDEX.md` in full, or create it if missing.
-   Stop if the folder is unresolved or the index cannot be read or created.
+1. Require a folder selected in this session or supplied by the parent.
+   If absent or ambiguous, ask and STOP.
+   A missing folder requires explicit approval to create that exact path.
+   Report unusable paths and ask for a usable folder.
+2. Read applicable instructions, then `WORK_DIR/INDEX.md` in full.
+   Writers require a writable folder and create the index if missing.
+   Read-only delegates require an existing readable index; otherwise report the
+   blocker to the parent. Stop on required read/write failures.
 3. Confirm the resolved folder and whether the index was read or created.
+   Read relevant records; check for unindexed records from interrupted sessions.
+4. Check relevant claims against current files and verification evidence.
+   Summarize the goal, state, blockers and next action.
+   Ask about unclear tasks or conflicting decisions. Folder selection and
+   historical next steps do not authorize execution or override approved contracts
+   and approval gates.
 
-## Select and read
-
-- **Input:** `WORK_DIR`.
-- **Resolve:** normalize `WORK_DIR` to one absolute path.
-  Resolve relative paths against the current directory at invocation.
-  Keep that result stable when commands run elsewhere.
-- **Unclear reference:** ask which folder the user means.
-- **Missing folder:** ask before creating that exact folder.
-  Wait for explicit approval. Do not silently choose another location.
-- **Unusable path:** report files, access failures, or unwritable folders.
-  Ask for a usable folder.
-- **Existing context:** read applicable instructions before the index.
-  After the gate, read relevant specs, plans, decisions, and recent records.
-  Follow links as needed. Preserve existing organization and content.
-  Do not claim unread files were read.
-- **Empty folder:** organize notes freely around the task.
-  This skill requires no specs, plans, or fixed report collection.
-- **Outcome:** ask if the task is unclear.
-  Folder selection alone does not authorize implementing its contents.
+Repeat activation on folder changes; do not move records or carry unrelated
+conclusions over automatically. New sessions must select the folder again.
 
 ## Keep an entry point
 
-Create `WORK_DIR/INDEX.md` during activation if missing. Keep it current:
+Keep `WORK_DIR/INDEX.md` compact and current:
 
-- Describe the issue in one or two sentences, or mark it unresolved.
+- State the goal and scope, or mark them unresolved.
+- Summarize current status, blockers, open decisions and the next concrete step.
 - Link every file under `WORK_DIR`, including nested files, except this index.
-  Use relative Markdown links and a short description of each file's purpose.
-  Group links by topic or subfolder when useful for high-level navigation.
-- Link relevant external context and work records without duplicating them.
-- Summarize the current status and next step.
-- Preserve useful existing content.
+  Use relative Markdown links and short purpose descriptions; group when useful.
+- Link canonical specs, plans and external evidence instead of copying them.
 
-Check the file inventory when maintaining the index.
-Add missing links and update links after file additions, moves, or removals.
-Indexing a file does not mean its contents have been read or verified.
+Check the inventory when updating the index; repair missing or stale links.
+Mark missing context. Links do not prove reading or verification.
 
-Use existing files where suitable. Otherwise choose descriptive filenames.
-Keep small notes together. Split files when reading or ownership benefits.
-Link details from `WORK_DIR/INDEX.md`; avoid copying them.
+Preserve existing organization. Use descriptive filenames; split notes only for
+readability or ownership. No specs, plans or fixed report collection are required.
 
 ## Record work during the session
 
-Save progress in `WORK_DIR` at meaningful milestones.
-Update records before ending or handing off.
-Do not rely on chat history or the final response.
+Save at meaningful milestones and before ending, handoff or planned compaction.
+If saving fails, report unsaved context and the blocker; never claim it persisted.
 
-- **Decisions:** record the choice, reason, and human decision source.
-- **Changes:** describe important changes and completed work.
-- **Evidence:** link verification results and state their limits.
-- **Remaining:** record blockers, open decisions, and next steps.
-- **Status:** distinguish proposed, approved, implemented, and verified work.
-- **Freshness:** check relevant claims against current files before reuse.
-- **History:** preserve earlier decisions and useful work records.
-  Explain superseded conclusions and link their replacements.
-- **Privacy:** exclude secrets and raw sensitive transcripts.
+- **Decisions:** choice, reason, who decided, and source reference when available.
+  Summarize required human approval; never treat suggestions as approval.
+- **Ideas and attempts:** alternatives, questions, failed/rejected approaches and why.
+- **Changes:** completed and partial work, affected paths, and relevant uncommitted
+  changes. For repository work, record checkout/worktree, branch and known revision.
+- **Evidence:** checks, results and limits; link durable evidence when available.
+  Distinguish proposed, approved, implemented and verified work.
+- **Remaining:** blockers, pending decisions and actionable next steps.
+- **History:** preserve useful records; mark superseded conclusions and link replacements.
 
-## Share across sessions
+Exclude secrets and raw sensitive transcripts.
+
+## Locate session history
+
+Include date, scope and provenance once per session record:
+
+- Harness name, exact session ID and retrieval locator, when exposed.
+  Mark unavailable fields unknown; never invent metadata or resume commands.
+  Missing metadata does not block work.
+- For delegated work, retain the child reference and its parent/record link.
+  Keep different sessions' contributions attributable.
+
+Use runtime/user-supplied metadata; do not search private session stores.
+Locators guarantee neither retention nor cross-harness access; note known limits.
+Essential context must remain in the folder.
+
+## Coordinate writers
 
 - Re-read shared records before editing. Merge other sessions' changes.
   Never replace a record using a stale snapshot.
-- Overlapping sessions use distinct work-record files.
-  Example: `2026-11-01-checkout-retry-investigation.md`.
-  Add a unique suffix when needed; never overwrite another session's record.
-- Include scope, date, and any known session reference.
-  Do not invent session metadata.
+- Overlapping sessions use distinct record paths; never overwrite each other's records.
 - Serialize `WORK_DIR/INDEX.md` updates across sessions when possible.
-  If coordination fails, save a separate record.
-  Report its path for later linking.
+  Otherwise save a separate record and report its path for later linking.
 
-Files provide neither locking nor automatic activation across sessions.
+Files provide neither locking nor automatic activation. In handoffs and compaction
+summaries, preserve `WORK_DIR`, key links, open decisions and the next action.
 
 ## Include delegated agents
 
 Delegate only when otherwise authorized.
 
-- Pass the resolved `WORK_DIR` and relevant context links.
-- Assign distinct output paths. Require delegates to read the existing
-  `WORK_DIR/INDEX.md` first, then relevant prior records.
-- Require delegates to return their work records.
-- The parent checks results and maintains `WORK_DIR/INDEX.md`.
-- Read-only delegates return findings for the parent to save.
-  This skill grants no additional write permissions.
-- Include `WORK_DIR`, key links, and open decisions in handoffs.
-  Preserve them in compaction summaries too.
+- Pass `WORK_DIR`, scope, relevant links and distinct output paths.
+  Delegates read the index first, then relevant records, and return findings,
+  evidence and provenance. Read-only delegates leave writes to the parent.
+- The parent checks results, saves read-only delegates' findings, and maintains
+  `WORK_DIR/INDEX.md`. This skill grants no additional write permissions.
 - Notify active delegates when `WORK_DIR` changes.
 
 ## Respect project boundaries
 
-- Save new task notes and work records in `WORK_DIR`.
-- Keep source edits, tests, builds, and canonical docs where required.
-- Link existing specs, plans, and required reports.
-  Do not move or duplicate them.
-- Preserve approved contracts and applicable approval gates.
-- Run commands in their required directories. Use explicit output paths.
-  This selection does not globally change tool working directories.
-- When changing `WORK_DIR`, read the new context first.
-  Do not automatically move files or carry unrelated conclusions over.
+Save new task notes in `WORK_DIR`. Keep source edits, tests, builds, canonical docs
+and required reports in their prescribed locations; link rather than duplicate them.
+Run commands in their required directories with explicit output paths.
 
-## Example
+## Continuation flow
 
-- **Input:** `WORK_DIR = docs/work/checkout-retries/` (existing, empty).
-- **Action:** resolve `WORK_DIR` and create `WORK_DIR/INDEX.md`.
-  Describe the retry issue there.
-  Save findings in a freely named file and link it.
-- **Later session:** select the same `WORK_DIR` and read its records.
-  Check the current implementation before continuing.
-- **Outcome:** add new decisions, completed work, and verification evidence.
+```mermaid
+flowchart LR
+  A[Select folder] --> B[Read index and relevant records]
+  B --> C[Check current state and task authority]
+  C --> D[Work and save milestones]
+  D --> E[Update index and hand off]
+  E --> A
+```
