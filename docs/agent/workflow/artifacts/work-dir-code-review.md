@@ -83,3 +83,26 @@
   `functions.subagent` response. Exact parent session ID and retrieval locator
   remain unknown; no retention or cross-harness access is established.
   Round-1 metadata remains unchanged as the historical observation.
+
+## Follow-up — compaction selection, 2026-11-15 — APPROVED
+
+- **Scope:** reviewed the actual follow-up diff, full skill, author journal,
+  prompt and shared-context section against the parent's explicit user intent.
+  Existing delivery/review skills remain loaded; no work directory was activated.
+- **Findings:** zero. The author description matches the changed instructions.
+- **Static cases:** lines 16–19 require exactly one current absolute-path assignment
+  when selected, replacing superseded assignments after folder switches.
+  Same-session compaction restores it without reselection; a lost or conflicting
+  selection requires clarification and stops work.
+  The conditional does not require inventing an assignment when unset.
+  Reading/editing remains exempt from activation (line 23).
+  Folder-change activation and new-session selection remain required (lines 41–42);
+  same-session restoration does not waive task authority or write permissions.
+- **Evidence/limits:** scoped `git diff --check` passed. This is static instruction
+  review only, not proof that a harness preserves summaries or restores sessions.
+  No applicable unit, integration, E2E, coverage or mutation checks.
+- **Changes/handoff:** this report append only; no other writes or commits.
+  Parent owns final scoped delivery. Unrelated user changes remain excluded.
+- **Provenance:** same inherited OpenCode/model settings; parent-supplied reviewer
+  session `ses_e243e1c68ffeZpURx8GQZIWV2d`. Parent ID and retrieval locator remain
+  unknown; no retention or cross-harness access guarantee.

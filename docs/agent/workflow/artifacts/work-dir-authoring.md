@@ -49,3 +49,16 @@
 - **Size:** the skill is 804 words, down from 908; the duplicate prompt is now a
   four-line entry point. Runtime execution limits remain as recorded above.
 - **Outcome:** ready for use and final scoped delivery; no open review finding.
+
+## Follow-up — compaction selection, 2026-11-15
+
+- **Intent:** user explicitly requested retaining only the current folder value
+  through compaction.
+- **Change:** require one absolute-path assignment per compaction summary,
+  replace superseded assignments, and restore the value within the same session.
+  Missing/conflicting values require clarification; new-session selection still applies.
+- **Scope:** skill variable and handoff rules only; callers already link the
+  canonical procedure. Prior review approvals cover the earlier revision.
+- **Limit:** instruction clarification, not an automatic-compaction runtime guarantee.
+- **Outcome:** focused independent review approved with zero findings;
+  `git diff --check` passed. Ready for scoped delivery.
