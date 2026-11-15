@@ -126,3 +126,33 @@
 - **Provenance:** inherited OpenCode/model settings unchanged; reviewer session
   `ses_e243e1c68ffeZpURx8GQZIWV2d` remains parent-supplied. Parent session ID,
   retrieval locator and retention guarantees remain unknown.
+
+## Follow-up — manual invocation and optional delegation, 2026-11-15 — round 1 APPROVED
+
+- **Scope:** inspected the four assigned files and actual baseline diff against
+  the new explicit user intent. Earlier mandatory delegation rules are superseded,
+  not regressions to restore. Delivery/review skills remain loaded; loaded OpenCode
+  guidance for configuration review. Did not invoke the unavailable reviewed skill.
+- **Findings:** zero. Explicit invocation gates activation; folder mentions,
+  path passing and editing do not activate it. Parent-selected delegation adds
+  no duties. Generic read-only activation retains its readable-index requirement.
+  Same-session compaction and fresh-session selection remain distinct.
+- **Metadata:** the illustrative six-field header matches the requested convention.
+  Missing metadata remains unknown and nonblocking; `parent_record` distinguishes
+  absent parents from delegated relative references. No invented IDs are required.
+- **Evidence:** scoped `git diff --check` passed. Independent PyYAML checks verified
+  both invocation booleans and the example's fields/string values. Fence and local
+  file-target checks passed; fragments were not checked. Independently counted
+  833 → 788 whitespace-delimited skill words.
+- **Limits:** fetching the four supplied official documentation URLs was denied
+  (`Permission denied: webfetch`); no alternate access was attempted. Their
+  configuration semantics remain author-supplied evidence, not independently
+  retrieved sources. This session also received the skill-unavailable notification;
+  that establishes catalog removal only. Explicit invocation and other harnesses
+  remain untested. Approval covers static consistency, not runtime portability.
+  Application test levels, coverage and mutation remain inapplicable.
+- **Changes/handoff:** this report append only; no fixes, commits or delegation.
+  Parent owns scoped delivery. Unrelated root instructions/task deletions excluded.
+- **Provenance:** inherited OpenCode/model settings unchanged; parent-supplied
+  reviewer session `ses_e243e1c68ffeZpURx8GQZIWV2d`. Parent session ID and retrieval
+  locator remain unknown; no retention guarantee.

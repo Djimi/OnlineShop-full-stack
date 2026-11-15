@@ -57,3 +57,40 @@
 - Checkout: repository root; observed branch:
   `feature/skills-first-agent-workflow`. Session locators imply no retention
   or cross-harness access guarantee.
+
+## Follow-up — manual invocation and optional delegation, 2026-11-15 — round 1 APPROVED
+
+- **Findings:** explicitly zero. Reviewed the assigned baseline diff, current skill,
+  Codex adapter, shared-context specification, latest author entry and instruction
+  review. Earlier mandatory delegation rules are superseded by explicit user intent,
+  not requirements to restore. Shared delivery/documentation skills remain loaded;
+  loaded OpenCode guidance for configuration review. Did not invoke `work-dir`.
+- **Intent → evidence:** skill lines 26–27 and 113–114 make activation manual and
+  path passing optional without delegate duties; the workflow summary agrees.
+  The two invocation flags match that intent. Lines 83–98 provide an illustrative
+  six-field convention, not fabricated session facts or a harness-native schema.
+  Unknown metadata stays nonblocking; no private-store access is prescribed.
+- **Canonical placement:** procedure remains in the skill, Codex-specific policy
+  in its adapter, and the workflow links the procedure. Reference-chain search
+  found no current caller imposing the removed delegate duties. Earlier dated
+  journal entries are historical, not fresh runtime or approval claims.
+- **Checks:** scoped `git diff --check` passed. Independent Python/PyYAML checks
+  confirmed both boolean settings, six example fields and string values,
+  833 → 788 words, balanced fences and resolving local links/fragments.
+  Checks included the unchanged prompt and both prior reports; specification
+  inspection remained scoped to shared context.
+- **Evidence limits:** independent fetches of all four cited official URLs were
+  denied (`Permission denied: webfetch`); no alternate access was attempted.
+  Their semantics remain parent-supplied source evidence. This session independently
+  received the unavailable-skill notification, corroborating catalog removal only.
+  Explicit invocation, other harnesses, session resumption and compaction remain
+  untested. No blanket Copilot support or automatic-discovery success is claimed.
+  Approval covers static documentation/configuration consistency.
+- **Handoff:** appended this report only; no fixes, commits or delegation.
+  Application test levels, coverage and mutation remain inapplicable.
+  Unrelated root instructions and task-note deletions remain excluded.
+  No unresolved documentation finding; parent owns final scoped delivery.
+- **Provenance:** inherited OpenCode / runtime-declared `openai/gpt-6-astra`;
+  no explicit model selection. Parent now supplies this reviewer ID,
+  `ses_e243b8809ffeoAMhiwikyNiYz1`, citing its tool response. Parent session ID,
+  history locator and thinking settings remain unknown; retention is not guaranteed.

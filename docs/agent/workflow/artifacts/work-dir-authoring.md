@@ -72,3 +72,31 @@
   activation already requires each new session to select the folder and read it.
 - **Outcome:** independent review approved with zero findings; `git diff --check`
   passed, and no links target the renamed heading. No runtime verification claimed.
+
+## Follow-up — manual invocation and optional delegation, 2026-11-15
+
+- **Intent:** user requested parent-selected path passing without extra delegate
+  duties, a consistent session-metadata example, and manual-only skill invocation.
+- **Changes:** shortened description and delegation section; path passing does not
+  activate the skill. Added a six-field YAML record header and explicit user
+  invocation rule. Updated the workflow summary and existing Codex adapter policy.
+- **Configuration evidence:** official [OpenCode](https://opencode.ai/docs/skills),
+  [Claude Code](https://code.claude.com/docs/en/skills), and
+  [Copilot in VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills)
+  document `disable-model-invocation: true`.
+  [Codex](https://developers.openai.com/codex/build-skills) documents
+  `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
+  Sources checked 2026-11-15; these are configuration semantics, not runtime tests.
+- **Limits:** Copilot CLI's consulted guide did not document this flag; do not
+  generalize VS Code support to every Copilot surface. The explicit activation
+  instruction remains portable. Existing skill-discovery locations are unchanged.
+- **Checks:** PyYAML parsed the frontmatter, adapter and six-field example;
+  invocation booleans matched the requested settings. Local links, fences and
+  `git diff --check` passed. Skill length fell from 833 to 788 words.
+- **Observed OpenCode behavior:** after the edit, the active harness notified this
+  session that `work-dir` was removed from available skills. This confirms removal
+  from this model's advertised catalog, not a successful explicit invocation.
+- **Outcome:** instruction and documentation reviews both approved with zero
+  findings. Reviewers independently confirmed static checks and catalog removal;
+  their URL fetches were denied, so source semantics remain author-retrieved evidence.
+  Explicit invocation and other harnesses remain untested.

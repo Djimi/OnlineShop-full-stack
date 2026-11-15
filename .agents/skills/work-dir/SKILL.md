@@ -1,6 +1,7 @@
 ---
 name: work-dir
-description: Save and resume task context across sessions and harnesses, with or without a workflow. Use when the user selects a folder for decisions, changes, ideas, or handoff notes.
+description: Manual-only task memory for decisions, changes, ideas and session continuity.
+disable-model-invocation: true
 ---
 
 # Work directory
@@ -22,7 +23,8 @@ within the same session. If missing or conflicting, ask and STOP; never guess.
 
 ## Activate and resume
 
-Reading or editing this skill does not activate it. Otherwise, before task work:
+Activate only when the user explicitly invokes this skill. Naming/passing a folder
+or reading/editing this skill does not activate it. Once invoked, before task work:
 
 1. Require a folder selected in this session or supplied by the parent.
    If absent or ambiguous, ask and STOP.
@@ -30,8 +32,8 @@ Reading or editing this skill does not activate it. Otherwise, before task work:
    Report unusable paths and ask for a usable folder.
 2. Read applicable instructions, then `WORK_DIR/INDEX.md` in full.
    Writers require a writable folder and create the index if missing.
-   Read-only delegates require an existing readable index; otherwise report the
-   blocker to the parent. Stop on required read/write failures.
+   Read-only use requires an existing readable index.
+   Stop and report required read/write failures.
 3. Confirm the resolved folder and whether the index was read or created.
    Read relevant records; check for unindexed records from interrupted sessions.
 4. Check relevant claims against current files and verification evidence.
@@ -78,16 +80,22 @@ Exclude secrets and raw sensitive transcripts.
 
 ## Locate session history
 
-Include date, scope and provenance once per session record:
+Use this header once per session record, replacing illustrative values:
 
-- Harness name, exact session ID and retrieval locator, when exposed.
-  Mark unavailable fields unknown; never invent metadata or resume commands.
-  Missing metadata does not block work.
-- For delegated work, retain the child reference and its parent/record link.
-  Keep different sessions' contributions attributable.
+```yaml
+date: "2026-11-15"
+scope: Checkout retry investigation
+harness: OpenCode
+session_id: unknown
+history_locator: unknown
+parent_record: none
+```
 
-Use runtime/user-supplied metadata; do not search private session stores.
-Locators guarantee neither retention nor cross-harness access; note known limits.
+Use runtime/user-supplied metadata and exact IDs; unavailable fields stay `unknown`.
+For delegated records, set `parent_record` to the parent record's relative path;
+otherwise use `none`. Never invent metadata or resume commands, or search private
+session stores. Missing metadata does not block work.
+History locators guarantee neither retention nor cross-harness access; note known limits.
 Essential context must remain in the folder.
 
 ## Coordinate writers
@@ -102,14 +110,8 @@ Files provide neither locking nor automatic activation.
 
 ## Delegated agents
 
-Delegate only when otherwise authorized.
-
-- Pass `WORK_DIR`, scope, relevant links and distinct output paths.
-  Delegates read the index first, then relevant records, and return findings,
-  evidence and provenance. Read-only delegates leave writes to the parent.
-- The parent checks results, saves read-only delegates' findings, and maintains
-  `WORK_DIR/INDEX.md`. This skill grants no additional write permissions.
-- Notify active delegates when `WORK_DIR` changes.
+Pass `WORK_DIR` only when the parent chooses. Passing the path alone neither
+activates this skill nor adds duties to the delegate.
 
 ## Respect project boundaries
 

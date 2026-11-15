@@ -95,9 +95,10 @@ Internal writer/reviewer rounds run within their approved subflow scope.
 
 ## Shared task context
 
-- The optional project skill [work-dir](../../../.agents/skills/work-dir/SKILL.md)
+- The manual-only project skill [work-dir](../../../.agents/skills/work-dir/SKILL.md)
   owns folder activation, indexing, milestone records and resume rules.
-  It works independently of this workflow.
+  It works independently of this workflow. Parents choose whether to pass its
+  folder to delegates; passing the path adds no skill duties.
 - Records retain decisions, ideas, attempts, changes, verification limits and next
   steps, with available harness/session references for optional history retrieval.
   Continuation must not depend on access to the original chat.
