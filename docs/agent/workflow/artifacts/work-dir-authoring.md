@@ -62,3 +62,13 @@
 - **Limit:** instruction clarification, not an automatic-compaction runtime guarantee.
 - **Outcome:** focused independent review approved with zero findings;
   `git diff --check` passed. Ready for scoped delivery.
+
+## Follow-up — section ownership, 2026-11-15
+
+- **Intent:** separate compaction and delegated-agent instructions; avoid a
+  redundant new-session handoff section.
+- **Change:** dedicated compaction heading; delegated-agent rules remain together.
+  Removed the mixed handoff/compaction summary rule. The index owns task details;
+  activation already requires each new session to select the folder and read it.
+- **Outcome:** independent review approved with zero findings; `git diff --check`
+  passed, and no links target the renamed heading. No runtime verification claimed.

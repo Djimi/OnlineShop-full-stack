@@ -13,6 +13,8 @@ Save enough to continue without the original chat; avoid transcript dumps.
 `WORK_DIR`: the user-selected folder, resolved once against the invocation directory
 to an absolute path. Keep it until changed; it does not change command directories.
 
+## Compaction
+
 When selected, every compaction summary MUST retain exactly one assignment:
 `WORK_DIR = <current absolute path>`. Replace superseded assignments.
 After compaction, restore that value before task work; no reselection is needed
@@ -96,11 +98,9 @@ Essential context must remain in the folder.
 - Serialize `WORK_DIR/INDEX.md` updates across sessions when possible.
   Otherwise save a separate record and report its path for later linking.
 
-Files provide neither locking nor automatic activation. Handoffs include the current
-`WORK_DIR`; handoffs and compaction summaries retain key links, open decisions
-and the next action.
+Files provide neither locking nor automatic activation.
 
-## Include delegated agents
+## Delegated agents
 
 Delegate only when otherwise authorized.
 

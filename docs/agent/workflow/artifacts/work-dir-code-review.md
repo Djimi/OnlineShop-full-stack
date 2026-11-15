@@ -106,3 +106,23 @@
 - **Provenance:** same inherited OpenCode/model settings; parent-supplied reviewer
   session `ses_e243e1c68ffeZpURx8GQZIWV2d`. Parent ID and retrieval locator remain
   unknown; no retention or cross-harness access guarantee.
+
+## Follow-up — section ownership, 2026-11-15 — APPROVED
+
+- **Scope:** inspected the actual follow-up diff, full skill and appended author
+  evidence against the parent-supplied intent. Prior delivery/review skills remain
+  loaded; editing/review did not activate a work directory.
+- **Findings:** zero. Compaction retains its single current assignment and
+  same-session restoration rules. Delegation still passes the folder and relevant
+  links, requires index reading, and preserves read-only boundaries.
+  Removing the mixed summary sentence leaves task details in the canonical index,
+  with milestone/pre-handoff persistence and new-session activation still required.
+  No separate new-session handoff section is needed for that flow.
+- **Checks/limits:** scoped `git diff --check` passed; repository content search
+  found no `#include-delegated-agents` references. Static instruction review only;
+  no runtime claims. Application test levels, coverage and mutation are inapplicable.
+- **Changes/handoff:** report append only; no other writes or commits.
+  Parent owns final scoped delivery; unrelated user changes remain excluded.
+- **Provenance:** inherited OpenCode/model settings unchanged; reviewer session
+  `ses_e243e1c68ffeZpURx8GQZIWV2d` remains parent-supplied. Parent session ID,
+  retrieval locator and retention guarantees remain unknown.
