@@ -2,8 +2,14 @@
 
 Status: DRAFT (human approval pending).
 
-## Summary
-<One or two sentences. Link proposal instead of repeating it.>
+<Audience: humans. Use progressive reading: explain purpose, scope and overall
+behavior first, then requirements/flows, then linked technical contracts. The
+specification and plan must be understandable without the agent context map.>
+
+## Purpose and scope
+<One short paragraph, normally two or three sentences: problem, intended outcome
+and essential scope boundary. Keep detailed requirements, exclusions and rationale
+in the relevant sections or ADRs; do not repeat them here.>
 
 ## Delta
 | Area | ADDED / MODIFIED / REMOVED | Resulting contract |

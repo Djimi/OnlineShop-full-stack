@@ -70,6 +70,19 @@ path, never tool output containing environment-specific path prefixes.
 
 ## Testing Philosophy
 
+- Test observable behavior, not implementation details.
+- Inspect existing coverage before adding tests. Cover missing behavior, edge cases
+  and regressions rather than duplicating checks across layers.
+- Prefer the fastest test level that reliably detects the failure. Use unit tests
+  for complex business logic/calculations and integration tests for interactions,
+  persistence, transactions and HTTP contracts. Add slice tests only when they
+  improve coverage, feedback speed or diagnosis.
+- Do not mock internal collaborators solely to verify delegation. Verify calls or
+  invocation counts only when they protect correctness, performance, cost or
+  side-effect requirements. Prefer observable effects and real SQL/HTTP metrics.
+- Prefer meaningful limits over exact counts unless exactness is required.
+- Keep tests independent, deterministic and focused.
+
 [//]: # (We follow **Test-Driven Development &#40;TDD&#41;** when writing new code when writing new code: write a failing test first, implement the minimal code to pass, then refactor. Tests are not an afterthought—they drive design decisions and serve as living documentation.)
 
 [//]: # ()
@@ -102,7 +115,11 @@ path, never tool output containing environment-specific path prefixes.
 ## Test Categories
 
 ### Unit Tests
-Test business logic in isolation. Mock all dependencies. These are your primary safety net—fast, focused, and numerous. Test edge cases, validation rules, and error handling. Don't test simple getters/setters or framework code.
+Test business logic in isolation. Use real lightweight collaborators where practical
+and test doubles at boundaries when isolation requires them; do not mock every
+internal dependency by default. These are your primary safety net—fast, focused, and
+numerous. Test edge cases, validation rules and error handling. Do not test simple
+getters/setters or framework code.
 
 **Domain events:** When testing code that emits domain events, assert event properties — never only the event type. The right event type with wrong data is still a bug.
 
