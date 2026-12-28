@@ -15,3 +15,7 @@
 ## Low-Level Design
 - Domain-driven design (DDD)
 - Test-driven development (TDD)
+
+## Contract Testing
+- Provider/specification conformance: verify real HTTP behavior against approved API contracts.
+- Consumer/provider compatibility: verify consumer expectations against providers.

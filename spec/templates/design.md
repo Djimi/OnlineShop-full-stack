@@ -1,7 +1,13 @@
 # <Feature> — design
 
 ## Flow
-<Concept first, then meaningful technical details; link canonical contracts.>
+<Start with focused Mermaid diagrams for the relevant data, component and internal
+flows, followed by concise explanations. Show only participants and details needed
+to understand this change. Label relevant exchanges with operations, important
+fields, headers and status codes; for database-only work, show data operations and
+transaction boundaries instead of unrelated HTTP traffic. Include consequential
+branches and failure paths where specified. Link full canonical contracts nearby;
+diagrams summarize them, not duplicate their schemas.>
 
 ## Decisions
 <Approved architecture, alternatives and trade-offs. Link significant change-local

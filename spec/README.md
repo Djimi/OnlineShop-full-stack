@@ -1,5 +1,14 @@
 # Specification-driven development
 
+This is the project's opt-in specification-driven delivery flow. Direct delivery
+is the default unless the user explicitly selects this flow or explicitly asks to
+continue an existing change package under `spec/changes/`. See the project-wide
+[delivery mode rules](../AGENTS.md#delivery-modes).
+
+Once selected, this flow's specification, design and plan approval gates apply
+until its work is completed or the user explicitly changes modes. Changing modes
+does not approve unresolved decisions or authorize changes to approved contracts.
+
 ## Migration status
 Migration is in progress. Coverage is incomplete; specs are **not yet the
 project-wide source of truth**. Read relevant code and existing documentation
@@ -17,7 +26,6 @@ spec/
 ├── domains/<domain>/spec.md       # Documented current contracts; coverage marked
 ├── architecture/spec.md          # Current architecture/constraints; coverage marked
 ├── changes/<feature>/            # Proposed or approved work, not necessarily delivered
-│   ├── proposal.md               # Why, goals, scope
 │   ├── specification.md          # ADDED/MODIFIED/REMOVED delta + contract links
 │   ├── design.md                 # Technical approach and flows
 │   ├── plan.md                   # Implementation and verification tasks
@@ -32,38 +40,71 @@ spec/
 Empty domains/change/archive folders are scaffolding, not completed baselines.
 Use the files a change needs; combine small prose sections rather than repeat
 them. Link instead of duplicating. Keep canonical contract artifacts separate.
+Start `specification.md` with a short purpose-and-scope paragraph, normally two or
+three sentences. Keep detailed requirements and rationale in their relevant sections
+or ADRs.
 
 ## Workflow
-```text
-Investigate → Propose → Specify → Design → Plan → Human approval
-  → Implement + verify → Finalize current specs → Archive + changelog
+
+The following workflow applies only after specification-driven delivery has been
+selected. Its approval gates are not prerequisites for direct delivery.
+
+```mermaid
+flowchart LR
+  investigate[Investigate] --> propose[Propose]
+  propose --> specify[Specify]
+  specify --> design[Design]
+  design --> specApproval[Human spec approval]
+  specApproval --> plan[Risk-first plan]
+  plan --> planApproval[Human plan approval]
+  planApproval --> delivery[Implement and verify]
+  delivery --> finalize[Finalize current specs]
+  finalize --> archive[Archive and changelog]
 ```
 
 1. **Investigate:** read relevant current specs, architecture, code and existing
    docs. Separate observations from approved requirements. Clarify intent first.
-2. **Propose:** record why, goals, scope and exclusions in the active change.
+2. **Propose:** clarify the intended outcome and scope with the human. Record their
+   essence in the specification's short opening paragraph; put details below it.
 3. **Specify:** show explicit deltas and link complete final contracts for only
    added/changed operations/resources and necessary referenced types. Omit
    unrelated unchanged operations. Use OpenAPI for HTTP, AsyncAPI/payload schemas
    for messages, `.proto` for gRPC, database schemas and structured logging
    contracts when affected. Keep artifacts inside the change folder.
-4. **Design:** explain technical flows. Discuss consequential ordering,
+4. **Design:** lead with focused Mermaid diagrams of relevant data, component and
+   internal flows, then explain details. Follow the specification skill's
+   [flow-diagram guidance](../.agents/skills/specification/SKILL.md#make-flows-quick-to-grasp).
+   Discuss consequential ordering,
    parallelism, retries, timeouts and partial failures before committing to them.
    Add ADRs only for significant architecture, not feedback on unapproved drafts.
-5. **Plan:** list implementation and verification tasks with completion evidence.
-   Do not imply that an unchecked plan or approved design has been delivered.
-6. **Approve:** obtain explicit human approval before implementation or changes
-   to approved contracts. No answer means stop; no repeated editorial approvals.
+5. **Approve specification:** obtain explicit human approval of requirements and
+   design. Finish with links to the authored files, approval state and unresolved
+   risks. Approval is not proof of delivery or authority to execute.
+6. **Plan and approve:** write `plan.md`. Show consequential risks and
+   unknowns first; propose experiments and decision gates for human choice. Plan
+   small increments with verification methods, expected evidence and stop/continue
+   conditions. A feasibility PoC and gate may be the entire plan; plan the full
+   sequence when confidence supports it. Obtain explicit human plan approval.
+   No answer means stop; do not repeatedly seek editorial approvals.
 7. **Implement and verify:** follow approved contracts. Report deviations and get
-   approval rather than silently changing the design.
+   approval rather than silently changing the design. Respect the agreed gates.
+   A PoC proves only its tested assumption. If evidence invalidates the approach,
+   stop dependent work, return necessary spec/design decisions for human approval,
+   and replan. Remove invalid future steps from the active plan, preserve completed
+   evidence, and obtain approval of materially revised plans before resuming.
 8. **Finalize:** update affected current domain/architecture specs to match the
    verified result; preserve explicit gaps elsewhere. Never promote an unbuilt
    feature as current behavior.
 9. **Archive and changelog:** complete the serialized procedure below together.
 
-The specification agent stops at an approved handoff; implementation belongs to
-an implementation task/agent. Documentation-only restructuring is not delivery
-of the features described in those documents.
+The [specification skill](../.agents/skills/specification/SKILL.md) owns requirements
+and design, and stops at specification approval. Planning is a separate step that
+writes `plan.md` from [the plan template](templates/plan.md). It does not implement
+or run experiments. An approved PoC-only plan does not authorize later
+implementation. A scoped experiment against a provisional spec needs explicit human
+approval. Production delivery through this flow requires approved requirements,
+design and plan. Documentation-only restructuring is not delivery of the features
+described in those documents.
 
 ## Responsibilities
 | Document | Content |
@@ -106,3 +147,15 @@ Example: `0001_2026-05-25_0042_add-wishlist` (illustrative, not an assigned ID).
 
 No archive automation or distributed lock is implemented by this documentation.
 The serialized integration rule must also be honored by future automation.
+
+## Human-readable specifications and plans
+
+Use progressive reading: purpose, scope and high-level flows first, detail
+afterward. A reader of the specification must understand the plan's delivery order,
+outcomes, completion criteria and decisions without the context map. Each plan
+increment has one completion checkbox, checked only against reviewed evidence.
+
+The optional [context map](templates/workflow-context.md) helps agents find code,
+contracts and tests. It is navigation, not requirements or delivery evidence.
+See the [delivery workflow idea](../docs/agent/workflow/README.md) for a possible
+multi-step way to execute a plan. It is not implemented.

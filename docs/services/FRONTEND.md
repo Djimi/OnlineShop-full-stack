@@ -25,7 +25,7 @@
 | TypeScript      | `frontend/tsconfig.json`          |
 | Entry Point     | `frontend/src/main.tsx`           |
 | API Services    | `frontend/src/services/`          |
-| Auth Store      | `frontend/src/stores/authStore.ts` |
+| Auth Store      | `frontend/src/store/authStore.ts` |
 
 ## Project Structure
 
@@ -34,7 +34,7 @@ frontend/src/
 ├── components/     # Reusable UI components
 ├── pages/          # Route pages
 ├── services/       # API service calls
-├── stores/         # State management (Zustand)
+├── store/          # State management (Zustand)
 ├── hooks/          # Custom React hooks
 ├── types/          # TypeScript definitions
 └── utils/          # Utility functions
@@ -53,7 +53,10 @@ frontend/src/
 ## State Management
 
 - **Auth state:** Zustand store with localStorage persistence
-- **Server state:** React Query for API data
+- **Server state:** Catalog/detail pages currently use component-local React state
+  and effects with Axios services; React Query is not installed. Observed:
+  `frontend/src/pages/ItemsCatalog.tsx:10-60`,
+  `frontend/src/pages/ItemDetail.tsx:10-55`, and `frontend/package.json:13-25`.
 
 ## Development
 

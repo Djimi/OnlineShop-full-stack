@@ -12,7 +12,7 @@
 ## Responsibilities
 
 1. **Item CRUD** - Create, read, update, delete items
-2. **Catalog Browsing** - List items with pagination
+2. **Catalog Browsing** - List all items (currently an unpaginated array)
 3. **Search** - (Future) Full-text search with filters
 4. **Inventory** - (Future) Stock management
 
@@ -23,10 +23,10 @@
 | Configuration   | `Items/src/main/resources/application.yml`              |
 | DB Schema       | `Items/init-db/01-schema.sql`                           |
 | Seed Data       | `Items/init-db/02-data.sql`                             |
-| Controller      | `Items/src/main/java/.../controller/ItemController.java` |
-| Service         | `Items/src/main/java/.../service/ItemService.java`      |
-| DTOs            | `Items/src/main/java/.../dto/` (ItemRequest, ItemResponse) |
-| Entity          | `Items/src/main/java/.../domain/Item.java`              |
+| Controller      | `Items/src/main/java/com/onlineshop/items/web/controller/ItemsController.java` |
+| Use cases       | `Items/src/main/java/com/onlineshop/items/application/usecase/` |
+| DTOs            | `Items/src/main/java/com/onlineshop/items/web/dto/` |
+| Entity          | `Items/src/main/java/com/onlineshop/items/infrastructure/persistence/entity/ItemJpaEntity.java` |
 
 ## Database Schema
 
@@ -38,13 +38,15 @@ Source: `Items/init-db/01-schema.sql`
 
 | Method | Path               | Description              | Request DTO   | Response DTO   |
 |--------|--------------------|--------------------------|---------------|----------------|
-| GET    | `/api/v1/items`    | List items (paginated)   | -             | Page<ItemResponse> |
+| GET    | `/api/v1/items`    | List all items          | -             | ItemResponse[] |
 | GET    | `/api/v1/items/{id}` | Get single item        | -             | ItemResponse   |
 | POST   | `/api/v1/items`    | Create item              | ItemRequest   | ItemResponse   |
 | PUT    | `/api/v1/items/{id}` | Update item            | ItemRequest   | ItemResponse   |
 | DELETE | `/api/v1/items/{id}` | Delete item            | -             | -              |
 
-Query params for GET list: `page`, `size`, `category`
+Current list implementation takes no pagination/category query options and returns
+a flat array (`ItemsController.java:54-58`). Description search is
+`GET /api/v1/items/search?description=...` (`ItemsController.java:66-70`).
 
 ## Running Locally
 

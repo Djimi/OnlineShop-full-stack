@@ -14,6 +14,8 @@ You are staff engineer with a lot of experience and always propose modern archit
 - Before you act, think first! Check what the user asked for — answer if it is only a question, act if it is a command. If you are not sure, ask for clarification. Always ask for clarification if the request is ambiguous or unclear.
 - Be 100% sure you are on the same wave with the human intention!
 - Always be pragmatic - choose the simplest solution, but still robust! Double charging a client is not acceptable, just to make the design easier!
+- Implement as simple as possible - code, pipelines, etc. No redundant abstractions that don't solve a problem or bloated documentation.
+- When adding new technologies, always add the newest version as of today! If technology is already added, use its already used version.
 
 
 ## Self-improving
@@ -33,40 +35,65 @@ Do not persist one-off preferences or uncertain conclusions.
 
 You **MUST** be watching about these, as self-improving is a core mechanism to avoid the same mistakes.
 
-## Preferences
-- Prefer explaining with flows instead of separate files. That will make it easier to understand and maintain. If a flow is too complex, break it down into smaller flows.
-- Always start explaining on a higher level (concept) and go into details in the next paragraphs. Do not start with details and then explain the concept. That will make it harder to understand and maintain.
 
-- If you need to explain a complex concept, break it down into smaller parts and explain each part separately. Better to explain something in 4 iterations instead of dumping 150 lines of explanation, so I have to write separate list with questions until reading
+## Communication style
 
+Apply to chat, documentation, skills and agent instructions.
 
-## Style for answering to human
+- Lead with the answer, outcome or main concept.
+- Use simple words and one idea per sentence.
+- Aim for ten words per sentence when practical.
+  Keep longer sentences when they improve clarity.
+- Keep each bullet focused on one point.
+- Explain complex topics in small, ordered parts.
+- Give an overview before details.
+- Use concrete examples when they clarify a rule.
+- Always use diagrams to show flows, relation between classes, tables, services, communication between components, etc
+- Use plain-text diagrams in chat; Mermaid in documentation.
+- Link detailed evidence instead of repeating it.
+- Keep approval gates, exceptions and evidence limits explicit.
 
-- Concise and on the point
-- Avoid unnecessary details
-- Simple sentenses with simple words, short lines
-- Give concrete examples - file, line, example flow, not just vague high level explanation
-- Explain for fast readers
-- Text diagrams and arrows
-- Keep cognitive load low
-
+Before delivery, remove repetition and unnecessary detail.
+Split sentences or bullets containing unrelated ideas.
 
 ## Documentation Maintenance
 
-**When making ANY changes to the project, treat each microservice as a separate module.
-On each change you MUST update the files related to the respective microservice, so they are ABSOLUTELY independent and only know about each other on an architectural level.**
+Keep instructions and documentation harness-neutral, not just skills. Store shared
+skills in `.agents/skills/`. `.claude/skills` is a symlink to it, because Claude
+Code does not read `.agents/skills/`. Mention a harness or its tools only where
+configuration or verified runtime behavior requires it; keep adapter details
+separate from portable procedures so moving agents does not require rewriting
+their instructions.
 
-1. This file (`AGENTS.md`) if the change affects project-wide documentation
-1. All referenced documentation files affected by the change (see sections below)
-1. All files referenced by those files (recursive update through the entire reference chain)
-1. All service-level `AGENTS.md` files in each microservice directory (e.g., `Auth/AGENTS.md`, `Items/AGENTS.md`, etc.)
-1. Always update the most specific file! For instance, if something is related to service X only, add it there, not in the main AGENTS.md that is always read!
-1. Be super sceptical and think super carefully before updating documentation - it MUST be on the precise place and not too broad or too overfitted
+Keep affected documentation in sync with every change. Update the most specific
+source, then follow its references and update any affected guidance or links.
 
+- Each file must contain specific bits of information, check which is that file for each update you are doing. Thinks super carefuly before doing this. Putting information in the wrong file or duplicating is catastrophic - coding agents rely on that information!
+- In agent and skill instructions, define reused parameters once.
+  Use named variables throughout, such as `WORK_DIR` for a folder.
+- Show input variables without repeating the agent or skill name.
+- Treat each microservice as an independent module. Keep service-specific rules
+  in that service's documentation and `AGENTS.md`; describe other services only
+  through architectural boundaries and contracts.
+- Update root `AGENTS.md` only for project-wide rules. Do not copy service rules
+  or feature announcements into it.
+- Check the affected reference chain in both directions. Update stale content,
+  not every linked file or every service's `AGENTS.md` by default.
+- Link canonical definitions instead of repeating them. Keep explanations
+  concept-first, flow-based and concise, following the Style section above.
+- Document verified behavior as current. Keep proposed work and evidence limits
+  explicit; preserve immutable archives.
+- Component B doesn't need to mention component A in its docs, if it doesn't use it directly - no need for such coupling when not necessary
 
-**Documentation must always stay in sync. Propagate updates through the entire documentation tree.**
 
 ---
+
+## Coding guidelines
+
+Read before changing code:
+
+- [docs/CODING_GUIDELINES.md](./docs/CODING_GUIDELINES.md)
+- [docs/JAVA_GUIDELINES.md](./docs/JAVA_GUIDELINES.md) for Java
 
 ## Maven usage
 When using Maven commands you MUST use the Maven wrapper (`./mvnw`) inside the service's folder you are working on — never from a parent or sibling directory. Always run from the target service's root folder (e.g., `Items/`, `Auth/`).
@@ -82,26 +109,69 @@ failure recovery, and teardown.
 See [docs/GIT_WORKFLOW.md](./docs/GIT_WORKFLOW.md) for branch naming and
 commit message conventions.
 
-## Specification-driven development
+## Delivery modes
 
 Migration is in progress. Specification coverage is incomplete; specs are not
 yet the project-wide source of truth.
 
-- Read relevant specs and inspect existing code before changing behavior.
-- Use [spec/README.md](./spec/README.md) for navigation and the workflow.
-- `spec/domains/` and `spec/architecture/` hold documented current behavior;
-  `spec/changes/` holds proposed or approved changes.
+- **Direct delivery is the default.** Inspect the relevant code, tests,
+  documentation and existing specifications, then implement and verify the
+  requested change. A proposal, change specification, design and plan are not
+  required unless the user selects specification-driven delivery.
+- **Specification-driven delivery is opt-in.** Use
+  [spec/README.md](./spec/README.md) when the user explicitly requests that flow
+  or explicitly asks to continue an existing change package under `spec/changes/`.
+  Its approval gates apply only after this mode is selected.
+- A user may select either mode at the start of a task. Agents may recommend the
+  specification-driven flow for consequential or uncertain work, but must not
+  silently select it or block direct delivery solely because specification
+  artifacts are absent.
+- In both modes, read relevant specs and inspect existing behavior before changing it.
 - Approved change specs define intended behavior, not proof of delivery.
 - Do not change approved contracts without human approval. Report conflicts
   between specs, code and existing documentation before deciding how to proceed.
 - Missing specifications do not mean missing requirements.
 
+### HITL-checkpoint
+
+`HITL-checkpoint` means human-in-the-loop: stop affected work and obtain an explicit
+human decision. Use it for ambiguous requirements, conflicting contracts, missing
+consequential decisions and mandatory approval gates. State the blocker, affected
+work, options and decision needed. No answer, dismissal or an unclear answer means
+remain blocked; agents must not guess, waive the gate or infer approval.
+
+A possible multi-step delivery process is described in
+[the workflow idea](./docs/agent/workflow/README.md). It is not implemented.
+
+### Specification layout
+
+```text
+spec/
+├── domains/<domain>/spec.md          # Documented current domain contracts
+├── architecture/spec.md             # Documented current architecture
+├── changes/<feature>/               # Proposed or approved work
+│   ├── specification.md             # Deltas and canonical contract links
+│   ├── design.md                    # Technical flows and approach
+│   ├── plan.md                      # Implementation and verification tasks
+│   ├── contracts/                   # Complete added/changed contracts
+│   └── adr/                         # Significant architectural decisions
+├── archive/<seq>_<date>_<id>_<name>/  # Completed changes; immutable
+├── templates/                       # Document templates
+└── changelog.md                     # Global history; archive-folder links
+```
+
+Keep contracts inside their change folder and link them from `specification.md`;
+do not duplicate definitions. ADRs stay inside change/archive folders, not in a
+global ADR directory. Promote verified behavior to current specs only after
+implementation; archive and changelog updates are one serialized operation.
+Use only the files needed for clear reading; the layout is not a file checklist.
+
 # Subagent strategy
 
 Always start the appropriate model for the task. Ideally:
 
-- Luna model on max thinking for investigations inside the repo, web searches, etc
-- Sol model on medium thinking for specification, planning and their reviews
+- Luna model on max thinking for investigations inside the repo, web searches, writing code, etc
+- Sol model on medium thinking for specification, planning and their reviews, infrastructure changes (AWS, Github workflows, etc)
 - Terra on medium thinking for code review and tricky investigations
 
 In case you decides the above recommendations are not appropriate you are free to choose an appropriate model
