@@ -11,7 +11,7 @@ The command's control flow mirrors the code:
 ```text
 parse the request and find the repository
         ↓
-lock the clone and fast-forward the current checkout
+lock the clone and fast-forward the base branch
         ↓
 resolve and validate the base, branch, and target
         ↓

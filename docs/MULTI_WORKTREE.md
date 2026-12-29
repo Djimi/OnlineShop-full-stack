@@ -34,11 +34,19 @@ underlying command is also available without the wrapper:
 If a different repository has no local script, `wtc` creates the same
 `<repository>-worktrees/<name>` directory on branch `<name>` with plain Git
 (default base `main`; `-b` selects another base) and neither allocates Compose
-ports nor fast-forwards the checkout.
+ports nor updates the base branch.
 
-Before creating anything, the command runs `git pull --ff-only` on the current
-checkout's configured upstream. It stops if the checkout has no upstream or
-cannot be fast-forwarded; it never merges or rebases. Existing local branches
+Before creating anything, the command updates the base, not the current branch:
+
+| Base | Update |
+|---|---|
+| Local branch with an upstream (`main` by default) | Fetch, then fast-forward, even if checked out in another worktree |
+| Local branch without an upstream | None; used as is |
+| Remote branch (`origin/main`) | Fetch |
+| Commit or tag | None |
+
+It stops if the base has diverged from its upstream or the fetch fails. It
+never creates a merge commit or rebases. Existing local branches
 and target paths are rejected, so a name collision cannot silently create a
 different worktree. The selected base must contain `docker-compose.yml` with
 the project and ten port variables shown below. An older base without that
@@ -47,7 +55,7 @@ commands.
 
 The command performs these steps in order:
 
-1. Lock the clone and fast-forward the current checkout from its upstream.
+1. Lock the clone and fast-forward the base branch from its upstream.
 2. Validate the new branch, base ref, and target path.
 3. Create the Git branch and worktree.
 4. Verify that the checked-out Compose file consumes the generated values.

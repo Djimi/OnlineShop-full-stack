@@ -18,9 +18,9 @@ New worktrees must be created with the persisted `wtc` function:
 wtc <name> [true|false] [-b [<ref>]] [--branch <branch>] [--name <path>]
 ```
 
-It runs `git pull --ff-only` on the current checkout before creating anything.
-If the checkout has no upstream or has diverged, creation stops without a
-merge or rebase. Direct use of `scripts/create-worktree.py` is supported, but
+It fast-forwards the base branch before creating anything. If that branch has
+diverged from its upstream, creation stops; see
+[MULTI_WORKTREE.md](./MULTI_WORKTREE.md). Direct use of `scripts/create-worktree.py` is supported, but
 only the Bash function can change the caller's current directory.
 
 If an external application takes a port after allocation and `docker compose
