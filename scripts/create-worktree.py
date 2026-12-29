@@ -3,7 +3,7 @@
 
 Contract
 --------
-The command fast-forwards the current checkout from its upstream, then creates
+The command fast-forwards the base branch from its upstream, then creates
 a new branch and a worktree directory of the same name (unless ``--name`` is
 given), and configures that worktree; it never starts or stops services. A
 relative directory name resolves against the main checkout's sibling
@@ -70,7 +70,7 @@ def main() -> int:
     directory_name = args.directory_name or args.worktree_name
 
     repository = find_repository()
-    synchronize_checkout(repository)
+    synchronize_base(repository, args.base)
     base_commit = resolve_base_commit(repository, args.base)
     validate_new_branch(repository, branch)
     target = resolve_target(repository, directory_name)
@@ -103,7 +103,7 @@ def parse_arguments() -> argparse.Namespace:
 
     parser = argparse.ArgumentParser(
         description=(
-            "Fast-forward the current checkout, then create a branch and a "
+            "Fast-forward the base branch, then create a branch and a "
             "worktree directory of the same name "
             "(relative to the main checkout's sibling worktrees directory), "
             "reserve a unique 20-port block, and write its Docker Compose "
@@ -189,12 +189,75 @@ def worktree_lock(repository: Path) -> Iterator[None]:
         yield
 
 
-def synchronize_checkout(repository: Path) -> None:
-    """Fast-forward the current checkout from its configured upstream."""
+def synchronize_base(repository: Path, base_ref: str) -> None:
+    """Fast-forward the base branch from its upstream, wherever it is.
+
+    Other branches, including the current checkout's, are left alone. Commits
+    and tags are fixed refs, so there is nothing to update for them.
+    """
+
+    full_ref = symbolic_ref_name(repository, base_ref)
 
     with worktree_lock(repository):
-        print("Updating the current checkout from its upstream...", flush=True)
-        subprocess.run(["git", "pull", "--ff-only"], cwd=repository, check=True)
+        if full_ref.startswith("refs/remotes/"):
+            remote, branch = full_ref.removeprefix("refs/remotes/").split("/", 1)
+            print(f"Fetching {branch} from {remote}...", flush=True)
+            run_git(repository, "fetch", remote, branch)
+        elif full_ref.startswith("refs/heads/"):
+            fast_forward_branch(repository, full_ref)
+
+
+def symbolic_ref_name(repository: Path, ref: str) -> str:
+    """Return the full ref name, or "" for commits and unknown refs."""
+
+    revision = "HEAD" if ref == "." else ref
+    result = subprocess.run(
+        ["git", "rev-parse", "--symbolic-full-name", revision],
+        cwd=repository,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
+def fast_forward_branch(repository: Path, full_ref: str) -> None:
+    """Fast-forward one local branch; fail if it has diverged."""
+
+    branch = full_ref.removeprefix("refs/heads/")
+    remote, upstream, checkout = git_output(
+        repository,
+        "for-each-ref",
+        "--format=%(upstream:remotename)%00%(upstream)%00%(worktreepath)",
+        full_ref,
+    ).split("\0")
+
+    if not upstream:
+        print(f"Base branch {branch} has no upstream; using it as is.", flush=True)
+        return
+
+    print(f"Updating base branch {branch} from its upstream...", flush=True)
+    run_git(repository, "fetch", remote)
+
+    contains_upstream = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", upstream, full_ref],
+        cwd=repository,
+        check=False,
+    )
+    if contains_upstream.returncode == 0:
+        return
+
+    if checkout:
+        # A checked-out branch must move together with its files.
+        run_git(Path(checkout), "merge", "--ff-only", upstream)
+    else:
+        run_git(repository, "fetch", ".", f"{upstream}:{full_ref}")
+
+
+def run_git(repository: Path, *arguments: str) -> None:
+    """Run a Git command that shows its output and stops on failure."""
+
+    subprocess.run(["git", *arguments], cwd=repository, check=True)
 
 
 def resolve_base_commit(repository: Path, base_ref: str) -> str:

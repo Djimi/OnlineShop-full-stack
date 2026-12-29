@@ -91,7 +91,7 @@ The script installs `common` to the local Maven repo, then starts Items via `./m
 
 > **Multi-worktree host-run:** Create the worktree with the root `wtc <name>`
 > command (use `wtc <name> false` to remain in the current checkout). It runs
-> `scripts/create-worktree.py`, fast-forwards the current checkout first, and writes the Items and infrastructure
+> `scripts/create-worktree.py`, fast-forwards the base branch first, and writes the Items and infrastructure
 > host ports used by Docker Compose to the root `.env`. Automatic translation
 > of those values into host-run Spring variables is deliberately outside the
 > worktree-creation command.
