@@ -41,9 +41,13 @@ runs these commands from the `frontend/` module root:
 npm ci
 npm run lint
 npm run build
+npx playwright install --with-deps chromium
+npm run test:bdd
 ```
 
-There is no current frontend unit-test script. Separately, the root image job
+The job retains the Playwright report, and traces of failed scenarios, in the
+`frontend-bdd-report` artifact. There is no current frontend unit-test script.
+Separately, the root image job
 builds Auth, Items, API Gateway, and frontend images with `docker compose build
 auth-service items-service api-gateway frontend`; `common` is library-only.
 The frontend image starts Vite development mode rather than creating a
@@ -87,7 +91,7 @@ npx playwright show-report        # optional
 - Keep `@playwright/test` on the same version as `playwright`.
 - `features/tsconfig.json` type-checks the tests. It is deliberately not
   referenced by the root `tsconfig.json`, so `npm run build` ignores tests.
-- CI does not run these tests yet.
+- CI runs these tests in the frontend job; see [CI Verification](#ci-verification).
 
 ## API Integration
 
