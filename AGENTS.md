@@ -101,6 +101,14 @@ When using Maven commands you MUST use the Maven wrapper (`./mvnw`) inside the s
 
 ### Multi-worktree guide
 
+Create non-main worktrees with `wtc <name>`:
+
+- Use `wtc <name> false` to stay in the current checkout.
+- Without the shell function, run `scripts/create-worktree.py <name>`.
+- It fast-forwards the base branch first.
+- It writes the Docker Compose ports to the worktree's `.env`.
+- It does not set variables for services run on the host.
+
 See [docs/MULTI_WORKTREE.md](./docs/MULTI_WORKTREE.md) for port isolation,
 failure recovery, and teardown.
 

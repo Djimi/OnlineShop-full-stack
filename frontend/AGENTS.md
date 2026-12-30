@@ -108,16 +108,10 @@ const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:10000';
 
 **Note:** `??` preserves an empty `VITE_API_URL`, enabling relative API calls.
 
-### Multi-Worktree (Per-Worktree Frontend)
+### Compose API URL
 
-Create non-main worktrees with the persisted root `wtc <name>` command (use
-`wtc <name> false` to remain in the current checkout); it runs
-`scripts/create-worktree.py` and fast-forwards the base branch first.
-The frontend's `VITE_API_URL` is then set to
-`http://localhost:<GATEWAY_PORT>` by the compose file via the allocated `.env`.
-The containerized frontend auto-connects to the correct worktree gateway.
-The worktree command intentionally configures Compose only; it does not export
-host-run Vite variables.
+The compose file sets `VITE_API_URL` to `http://localhost:<GATEWAY_PORT>`
+(default `10000`), so the containerized frontend finds its own gateway.
 
 Repository automation must follow [Script Guidelines](../docs/SCRIPT_GUIDELINES.md).
 

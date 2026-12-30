@@ -156,13 +156,4 @@ api-gateway/
 
 - In this workspace, VS Code Spring Boot live-information auto-JMX is disabled via `.vscode/settings.json` so IDE launches do not compete with the gateway's HTTP port `10000`.
 
-## Multi-Worktree Ports
-
-Create non-main worktrees with the persisted root `wtc <name>` command (use
-`wtc <name> false` to remain in the current checkout); it runs
-`scripts/create-worktree.py` and fast-forwards the base branch first.
-It writes `GATEWAY_PORT` for Docker Compose to the root `.env`. Automatic
-translation of that value into host-run Spring variables is deliberately
-outside the worktree-creation command.
-
 Repository automation must follow [Script Guidelines](../docs/SCRIPT_GUIDELINES.md).
