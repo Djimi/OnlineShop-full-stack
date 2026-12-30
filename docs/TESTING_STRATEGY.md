@@ -35,7 +35,8 @@ jobs. Three explicit Java jobs use Temurin 25: Auth and API Gateway each run
 `./mvnw --batch-mode clean verify` at their module root, while one runner runs
 `common` `clean install` before Items `clean verify`. Frontend uses Node 24 and
 runs `npm ci`, `npm run lint`, and `npm run build` from `frontend/`. There is no
-current frontend unit-test script.
+current frontend unit-test script. CI does not run the frontend BDD browser
+tests (`npm run test:bdd`).
 
 The image job runs `docker compose build auth-service items-service api-gateway
 frontend` on both events. This packages the four deployable applications only;
@@ -54,8 +55,8 @@ Java 25 without Maven cache -> docker compose up -d --no-build --wait --wait-tim
 ```
 
 The E2E command is run from `e2e-tests/` with
-`E2E_BASE_URL=http://localhost:10000` and is limited to the current three API
-tests through the gateway, Auth, and Items. It does not browser-test the
+`E2E_BASE_URL=http://localhost:10000` and covers API tests and Cucumber
+scenarios through the gateway, Auth, and Items. It does not browser-test the
 frontend or directly test every infrastructure service or administrative UI.
 PR runs retain narrowly scoped Surefire/Failsafe report artifacts, a bounded
 Compose status, and bounded redacted application logs on failure; cleanup is
@@ -110,7 +111,8 @@ path, never tool output containing environment-specific path prefixes.
 | Unit        | >90%   | Single class/function          | JUnit 5, Mockito, AssertJ    |
 | Integration | —      | Multiple components, real DB   | Spring Test, Testcontainers  |
 | Contract    | —      | API contracts between services | Spring Cloud Contract (future) |
-| E2E         | —      | Critical user journeys         | REST Assured                 |
+| E2E         | —      | Critical user journeys         | REST Assured, Cucumber-JVM   |
+| Browser     | —      | UI behaviour, stubbed API      | playwright-bdd               |
 
 ## Test Categories
 
@@ -129,8 +131,32 @@ Verify components work together with real dependencies. Use Testcontainers for P
 **Integration test requirements:**
 - Check ALL side effects, not just API responses: verify DB state (entities persisted/deleted), domain events, any file system changes
 - Test both happy path AND error scenarios (404, 400, etc.)
-- Use `@SpringBootTest(webEnvironment = RANDOM_PORT)` with `@DynamicPropertySource` for Testcontainers in Spring Boot 4.X
+- Use `@SpringBootTest(webEnvironment = RANDOM_PORT)` with `@ServiceConnection` for Testcontainers; use `@DynamicPropertySource` only where no connection type exists
 - `@AutoConfigureTestDatabase` and `@WebMvcTest` were removed in Spring Boot 4.0 — do not use them
+
+A mocked repository `save` must not just return its argument when the real
+adapter builds a new object. That hides lost state, such as domain events.
+
+### BDD Tests (Cucumber)
+Gherkin is a style of writing tests, not a level. Pick the level first.
+
+```mermaid
+flowchart LR
+    F[.feature file] --> S[step definitions]
+    S --> C[Component: one service and real DB]
+    S --> E[E2E: running stack through the gateway]
+    S --> B[Browser: frontend with stubbed API]
+```
+
+| Level | Location | Runs with | Service rules |
+|---|---|---|---|
+| Component | `Items/src/integrationTest/` | `./mvnw clean verify` | [Items/AGENTS.md](../Items/AGENTS.md) |
+| E2E | `e2e-tests/src/test/` | `./mvnw clean test` | this file |
+| Browser | `frontend/features/` | `npm run test:bdd` | [frontend/AGENTS.md](../frontend/AGENTS.md) |
+
+- Write scenarios in business language.
+- Keep HTTP and selectors out of `.feature` files.
+- Do not repeat in a scenario what a lower level already covers well.
 
 ### Contract Tests (Future)
 When services multiply, contract tests prevent breaking changes between API consumers and producers. The consumer defines expectations; the producer verifies compliance. Critical for microservices independence.

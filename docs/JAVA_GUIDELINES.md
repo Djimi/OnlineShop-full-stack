@@ -19,6 +19,11 @@ structure; these rules do not require every service to adopt the same package tr
 - Put transaction boundaries around the local business operation that must be atomic,
   not around unrelated work merely because it shares a controller.
 
+## Domain events
+
+Publish events from the aggregate that recorded them. The object returned by a
+repository `save` may be a rebuilt copy without any events.
+
 ## Example: choose the model split
 
 - **Input:** a Java endpoint persists a record.
