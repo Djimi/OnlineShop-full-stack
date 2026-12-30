@@ -68,8 +68,8 @@ and this image job does not wait for Java or frontend results.
 
 Only pull requests use the image job's locally built images to start the full
 Compose stack with `docker compose up -d --no-build --wait --wait-timeout 300`.
-After bounded gateway and frontend readiness checks, the current three API E2E
-tests run through the gateway, Auth, and Items. They do not browser-test the
+After bounded gateway and frontend readiness checks, the API E2E tests and
+Cucumber scenarios run through the gateway, Auth, and Items. They do not browser-test the
 frontend or directly test each infrastructure service or administrative UI.
 PR E2E reports, bounded Compose status, and redacted bounded application logs
 on failure are retained before `docker compose down -v --remove-orphans` is
@@ -130,7 +130,9 @@ Items/
 │   ├── domain/                # Domain unit tests (ItemTest, ValueObjectTest)
 │   └── web/controller/        # Controller integration tests
 ├── src/integrationTest/java/com/onlineshop/items/
-│   └── application/usecase/   # Use case integration tests
+│   ├── application/usecase/   # Use case integration tests
+│   └── bdd/                   # Cucumber component tests (suite, Spring setup, steps)
+├── src/integrationTest/resources/com/onlineshop/items/bdd/  # Gherkin feature files
 ├── init-db/             # Database initialization scripts
 └── pom.xml
 ```
@@ -152,6 +154,15 @@ Items/
 1. Run unit + integration tests: `./mvnw clean verify` from `Items/` directory
 2. Run E2E tests if available: `./mvnw clean test` from `e2e-tests/` directory
 3. Only commit if ALL tests pass
+
+### BDD component tests (Cucumber)
+
+Scenarios run the whole service over HTTP against a real PostgreSQL, during `verify`.
+
+- Write scenarios in business language. Keep HTTP details in the step classes.
+- The schema comes from `init-db/01-schema.sql`, with Hibernate `validate`.
+- Run only these: `./mvnw clean verify -DskipTests -Djacoco.skip=true -Dit.test=ItemsCucumberIntegrationTest`
+- HTML report: `target/cucumber-reports/items.html`
 
 ### JaCoCo Coverage Exclusions
 
