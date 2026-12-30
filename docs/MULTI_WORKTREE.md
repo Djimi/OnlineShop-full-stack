@@ -76,6 +76,7 @@ docker compose up -d --build
 Docker Compose automatically reads `.env`. The file contains one managed block
 with `COMPOSE_PROJECT_NAME`, `WORKTREE_SLOT`, and the ten host-port variables
 used by `docker-compose.yml`. Values outside that block are preserved.
+It does not set variables for services or the frontend run on the host.
 
 ## Port allocation
 
