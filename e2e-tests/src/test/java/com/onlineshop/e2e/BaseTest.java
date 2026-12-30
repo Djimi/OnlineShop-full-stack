@@ -12,10 +12,10 @@ public abstract class BaseTest {
 
     protected static final String BASE_URL = System.getenv().getOrDefault("E2E_BASE_URL", "http://localhost:10000");
 
-    protected static RequestSpecification requestSpec;
+    public static RequestSpecification requestSpec;
 
     @BeforeAll
-    static void setupRestAssured() {
+    public static void setupRestAssured() {
         RestAssured.baseURI = BASE_URL;
         RestAssured.config = RestAssured.config().logConfig(
                 LogConfig.logConfig()
