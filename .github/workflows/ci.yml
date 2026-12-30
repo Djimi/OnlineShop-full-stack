@@ -121,7 +121,9 @@ jobs:
 
   frontend:
     name: Frontend
-    runs-on: ubuntu-latest
+    # Pinned: the locked Playwright has no browser build for newer Ubuntu.
+    # Upgrade Playwright before moving this runner.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
