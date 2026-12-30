@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# BDD tests (generated specs and reports)
+.features-gen
+test-results
+playwright-report
+blob-report

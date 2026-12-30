@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Test files are not UI: keep their words from generating CSS classes. */
+@source not "../features";
+@source not "../playwright.config.ts";
 
 @theme {
   --color-paper: #f4f1ea;

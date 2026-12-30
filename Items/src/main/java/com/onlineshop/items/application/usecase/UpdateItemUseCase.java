@@ -46,7 +46,7 @@ public class UpdateItemUseCase {
 
         Item savedItem = itemRepository.save(item);
 
-        publishDomainEvents(savedItem);
+        publishDomainEvents(item);
 
         return mapper.toUpdateItemResponse(savedItem);
     }

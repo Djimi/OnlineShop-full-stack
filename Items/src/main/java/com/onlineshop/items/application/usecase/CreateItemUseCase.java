@@ -44,7 +44,7 @@ public class CreateItemUseCase {
         Item item = Item.createNew(id, name, quantity, description);
         Item savedItem = itemRepository.save(item);
 
-        publishDomainEvents(savedItem);
+        publishDomainEvents(item);
 
         return mapper.toCreateItemResponse(savedItem);
     }
