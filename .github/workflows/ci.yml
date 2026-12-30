@@ -121,7 +121,9 @@ jobs:
 
   frontend:
     name: Frontend
-    runs-on: ubuntu-latest
+    # Pinned: the locked Playwright has no browser build for newer Ubuntu.
+    # Upgrade Playwright before moving this runner.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -146,6 +148,24 @@ jobs:
       - name: Build production bundle
         working-directory: frontend
         run: npm run build
+
+      - name: Install Chromium for BDD tests
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run BDD browser tests
+        working-directory: frontend
+        run: npm run test:bdd
+
+      - name: Upload BDD test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: frontend-bdd-report
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          if-no-files-found: ignore
 
   images-and-pr-e2e:
     name: Images and PR E2E

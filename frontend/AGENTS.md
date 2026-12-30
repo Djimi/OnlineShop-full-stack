@@ -41,9 +41,13 @@ runs these commands from the `frontend/` module root:
 npm ci
 npm run lint
 npm run build
+npx playwright install --with-deps chromium
+npm run test:bdd
 ```
 
-There is no current frontend unit-test script. Separately, the root image job
+The job retains the Playwright report, and traces of failed scenarios, in the
+`frontend-bdd-report` artifact. There is no current frontend unit-test script.
+Separately, the root image job
 builds Auth, Items, API Gateway, and frontend images with `docker compose build
 auth-service items-service api-gateway frontend`; `common` is library-only.
 The frontend image starts Vite development mode rather than creating a
@@ -87,7 +91,7 @@ npx playwright show-report        # optional
 - Keep `@playwright/test` on the same version as `playwright`.
 - `features/tsconfig.json` type-checks the tests. It is deliberately not
   referenced by the root `tsconfig.json`, so `npm run build` ignores tests.
-- CI does not run these tests yet.
+- CI runs these tests in the frontend job; see [CI Verification](#ci-verification).
 
 ## API Integration
 
@@ -104,16 +108,10 @@ const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:10000';
 
 **Note:** `??` preserves an empty `VITE_API_URL`, enabling relative API calls.
 
-### Multi-Worktree (Per-Worktree Frontend)
+### Compose API URL
 
-Create non-main worktrees with the persisted root `wtc <name>` command (use
-`wtc <name> false` to remain in the current checkout); it runs
-`scripts/create-worktree.py` and fast-forwards the base branch first.
-The frontend's `VITE_API_URL` is then set to
-`http://localhost:<GATEWAY_PORT>` by the compose file via the allocated `.env`.
-The containerized frontend auto-connects to the correct worktree gateway.
-The worktree command intentionally configures Compose only; it does not export
-host-run Vite variables.
+The compose file sets `VITE_API_URL` to `http://localhost:<GATEWAY_PORT>`
+(default `10000`), so the containerized frontend finds its own gateway.
 
 Repository automation must follow [Script Guidelines](../docs/SCRIPT_GUIDELINES.md).
 

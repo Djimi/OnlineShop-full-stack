@@ -34,9 +34,9 @@ Every push and pull request runs independent Java, frontend, and image/PR-E2E
 jobs. Three explicit Java jobs use Temurin 25: Auth and API Gateway each run
 `./mvnw --batch-mode clean verify` at their module root, while one runner runs
 `common` `clean install` before Items `clean verify`. Frontend uses Node 24 and
-runs `npm ci`, `npm run lint`, and `npm run build` from `frontend/`. There is no
-current frontend unit-test script. CI does not run the frontend BDD browser
-tests (`npm run test:bdd`).
+runs `npm ci`, `npm run lint`, `npm run build`, and the BDD browser tests
+(`npm run test:bdd`, Chromium, stubbed API) from `frontend/`. There is no
+current frontend unit-test script.
 
 The image job runs `docker compose build auth-service items-service api-gateway
 frontend` on both events. This packages the four deployable applications only;
@@ -239,6 +239,7 @@ inside its module root, matching CI:
 (cd common && ./mvnw --batch-mode clean install)
 (cd Items && ./mvnw --batch-mode clean verify)
 (cd frontend && npm ci && npm run lint && npm run build)
+(cd frontend && npx playwright install chromium && npm run test:bdd)
 docker compose build auth-service items-service api-gateway frontend
 docker compose up -d --no-build --wait --wait-timeout 300
 gateway_port="$(docker compose port api-gateway 10000 | awk -F: '{print $NF}')"

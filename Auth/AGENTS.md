@@ -115,13 +115,4 @@ stop auth-service → run the narrowly scoped psql query → read back the resul
 This is an operational constraint, not a recommendation for production pool
 sizing. Any pool-size change needs a separate capacity and deployment review.
 
-## Multi-Worktree Ports
-
-Create non-main worktrees with the persisted root `wtc <name>` command (use
-`wtc <name> false` to remain in the current checkout); it runs
-`scripts/create-worktree.py` and fast-forwards the base branch first.
-It writes the Auth and database host ports used by Docker Compose to the root
-`.env`. Automatic translation of those Compose values into host-run Spring
-variables is deliberately outside the worktree-creation command.
-
 Repository automation must follow [Script Guidelines](../docs/SCRIPT_GUIDELINES.md).

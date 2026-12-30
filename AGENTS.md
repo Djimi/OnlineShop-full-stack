@@ -99,10 +99,16 @@ Read before changing code:
 When using Maven commands you MUST use the Maven wrapper (`./mvnw`) inside the service's folder you are working on — never from a parent or sibling directory. Always run from the target service's root folder (e.g., `Items/`, `Auth/`).
 
 
-### Multi-worktree guide
+## Multi-worktree guide
 
-See [docs/MULTI_WORKTREE.md](./docs/MULTI_WORKTREE.md) for port isolation,
-failure recovery, and teardown.
+Create non-main worktrees with `wtc <name>`:
+
+- Use `wtc <name> false` to stay in the current checkout.
+- Without the shell function, run `scripts/create-worktree.py <name>`.
+  Then `cd` to the printed path; the script cannot move you.
+
+See [docs/MULTI_WORKTREE.md](./docs/MULTI_WORKTREE.md) for behavior, port
+isolation, failure recovery, and teardown.
 
 ## Git Workflow
 
