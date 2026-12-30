@@ -60,6 +60,35 @@ PR E2E reports, bounded Compose status, and redacted bounded application logs
 on failure are retained before `docker compose down -v --remove-orphans` is
 always attempted.
 
+## BDD Browser Tests
+
+Gherkin scenarios in `features/*.feature` run in Chromium through
+[playwright-bdd](https://github.com/vitalets/playwright-bdd).
+
+```text
+features/*.feature + features/steps/*.ts
+  -> bddgen -> .features-gen/ (generated, ignored) -> Playwright
+  -> Vite dev server on 127.0.0.1:4317 -> stubbed API (features/support/shopApi.ts)
+```
+
+No backend or Docker is needed. From `frontend/`:
+
+```bash
+npm ci
+npx playwright install chromium   # once per Playwright version
+npm run test:bdd
+BDD_PORT=4318 npm run test:bdd    # parallel run in another worktree
+npx playwright show-report        # optional
+```
+
+- Write steps in business language. Keep selectors and HTTP in the step code.
+- Keep the stubs in line with the backend contracts. Stubs cannot detect drift.
+- Unstubbed API calls fail the scenario.
+- Keep `@playwright/test` on the same version as `playwright`.
+- `features/tsconfig.json` type-checks the tests. It is deliberately not
+  referenced by the root `tsconfig.json`, so `npm run build` ignores tests.
+- CI does not run these tests yet.
+
 ## API Integration
 
 - **Base URL**: Controlled by `VITE_API_URL` env var at build time

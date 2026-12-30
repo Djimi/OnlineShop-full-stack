@@ -71,3 +71,7 @@ export default defineConfig([
   },
 ])
 ```
+
+## BDD browser tests
+
+Run `npm run test:bdd`. See [AGENTS.md](AGENTS.md#bdd-browser-tests) for setup.
