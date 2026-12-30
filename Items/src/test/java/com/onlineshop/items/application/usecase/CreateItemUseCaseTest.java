@@ -118,4 +118,21 @@ class CreateItemUseCaseTest {
         assertThat(event.getQuantity().amount()).isZero();
         assertThat(event.getDescription().value()).isEqualTo("Item with zero quantity");
     }
+
+    @Test
+    void execute_whenSaveReturnsRebuiltItem_stillPublishesItemCreated() {
+        UUID generatedId = UUID.randomUUID();
+        when(idGenerator.generate()).thenReturn(generatedId);
+        // Like the real adapter: the saved item is rebuilt from persistence and carries no events
+        when(itemRepository.save(any(Item.class))).thenAnswer(invocation -> {
+            Item item = invocation.getArgument(0);
+            return Item.fromPersistence(item.getId(), item.getName(), item.getQuantity(), item.getDescription());
+        });
+
+        createItemUseCase.execute(new CreateItemCommand(ITEM_NAME, ITEM_QUANTITY, ITEM_DESCRIPTION));
+
+        verify(eventPublisher).publishEvent(itemCreatedCaptor.capture());
+        assertThat(itemCreatedCaptor.getValue().getItemId().getValue()).isEqualTo(generatedId);
+        assertThat(itemCreatedCaptor.getValue().getName().value()).isEqualTo(ITEM_NAME);
+    }
 }

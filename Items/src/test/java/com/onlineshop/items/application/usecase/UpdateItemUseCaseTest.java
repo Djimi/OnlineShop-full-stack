@@ -134,4 +134,27 @@ class UpdateItemUseCaseTest {
         assertThat(event.getItemId().getValue()).isEqualTo(itemId);
         assertThat(event.getDescription().value()).isEqualTo("Now has description");
     }
+
+    @Test
+    void execute_whenSaveReturnsRebuiltItem_stillPublishesItemUpdated() {
+        UUID itemId = UUID.randomUUID();
+        Item existingItem = Item.fromPersistence(
+            new ItemId(itemId),
+            new ItemName("Old Name"),
+            new Quantity(5),
+            new ItemDescription("Old description")
+        );
+        when(itemRepository.findById(new ItemId(itemId))).thenReturn(Optional.of(existingItem));
+        // Like the real adapter: the saved item is rebuilt from persistence and carries no events
+        when(itemRepository.save(any(Item.class))).thenAnswer(invocation -> {
+            Item item = invocation.getArgument(0);
+            return Item.fromPersistence(item.getId(), item.getName(), item.getQuantity(), item.getDescription());
+        });
+
+        updateItemUseCase.execute(new UpdateItemCommand(itemId, "New Name", 10, "New description"));
+
+        verify(eventPublisher).publishEvent(itemUpdatedCaptor.capture());
+        assertThat(itemUpdatedCaptor.getValue().getItemId().getValue()).isEqualTo(itemId);
+        assertThat(itemUpdatedCaptor.getValue().getQuantity().amount()).isEqualTo(10);
+    }
 }
